@@ -1,0 +1,422 @@
+{
+  "schemaVersion": "1.0.0",
+  "tasks": [
+    {
+      "id": "T001",
+      "title": "Connector layer: DataStore, PxStat, ArcGIS and generic-JSON strategies",
+      "phaseId": "P1",
+      "status": "COMPLETE",
+      "objective": "Connector layer: DataStore, PxStat, ArcGIS and generic-JSON strategies.",
+      "acceptanceCriteria": [
+        {
+          "id": "AC1",
+          "text": "Four connector modules exist (datastore, pxstat, arcgis, generic_json) behind a shared base with shape auto-detection",
+          "met": true,
+          "metAt": "2026-08-10T09:32:25Z",
+          "evidence": "Read from the code and Git history; the project was not run; commit 1517bf8"
+        }
+      ],
+      "dependsOn": [],
+      "relatedFiles": [
+        "connectors/__init__.py",
+        "connectors/arcgis.py",
+        "connectors/base.py",
+        "connectors/datastore.py",
+        "connectors/generic_json.py",
+        "connectors/pxstat.py"
+      ],
+      "requirementIds": [],
+      "createdAt": "2026-08-10T09:32:25Z",
+      "completedAt": "2026-08-10T09:32:25Z"
+    },
+    {
+      "id": "T002",
+      "title": "Discovery engine: candidate pool, viability probe and scoring",
+      "phaseId": "P2",
+      "status": "COMPLETE",
+      "objective": "Discovery engine: candidate pool, viability probe and scoring.",
+      "acceptanceCriteria": [
+        {
+          "id": "AC1",
+          "text": "discover.py, probe.py and scoring.py exist and persist candidates and runs to the SQLite store",
+          "met": true,
+          "metAt": "2026-08-10T09:32:25Z",
+          "evidence": "Read from the code and Git history; the project was not run; commit 1517bf8"
+        }
+      ],
+      "dependsOn": [],
+      "relatedFiles": [
+        "db/schema.sql",
+        "db/store.py",
+        "discovery/discover.py",
+        "discovery/probe.py",
+        "discovery/scoring.py"
+      ],
+      "requirementIds": [],
+      "createdAt": "2026-08-10T09:32:25Z",
+      "completedAt": "2026-08-10T09:32:25Z"
+    },
+    {
+      "id": "T003",
+      "title": "Deterministic profiling engine",
+      "phaseId": "P3",
+      "status": "COMPLETE",
+      "objective": "Deterministic profiling engine.",
+      "acceptanceCriteria": [
+        {
+          "id": "AC1",
+          "text": "profiler.py computes statistics with no AI call",
+          "met": true,
+          "metAt": "2026-08-10T09:32:25Z",
+          "evidence": "Read from the code and Git history; the project was not run; commit 1517bf8"
+        }
+      ],
+      "dependsOn": [],
+      "relatedFiles": [
+        "profiling/profiler.py"
+      ],
+      "requirementIds": [],
+      "createdAt": "2026-08-10T09:32:25Z",
+      "completedAt": "2026-08-10T09:32:25Z"
+    },
+    {
+      "id": "T004",
+      "title": "AI analyst pipeline: narrative pass and fact-check pass",
+      "phaseId": "P4",
+      "status": "COMPLETE",
+      "objective": "AI analyst pipeline: narrative pass and fact-check pass.",
+      "acceptanceCriteria": [
+        {
+          "id": "AC1",
+          "text": "Pass A drafts the narrative and Pass C verifies it against the profile and insights",
+          "met": true,
+          "metAt": "2026-08-10T09:32:25Z",
+          "evidence": "Read from the code and Git history; the project was not run; commit 1517bf8"
+        },
+        {
+          "id": "AC2",
+          "text": "The spec's AI chart-spec pass (Pass B) was removed in favour of a deterministic selector (ADR-001)",
+          "met": true,
+          "metAt": "2026-08-10T09:32:25Z",
+          "evidence": "Read from the code and Git history; the project was not run; commit 1517bf8"
+        }
+      ],
+      "dependsOn": [],
+      "relatedFiles": [
+        "analyst/client.py",
+        "analyst/pass_a_draft.py",
+        "analyst/pass_c_verify.py",
+        "analyst/pipeline.py"
+      ],
+      "requirementIds": [],
+      "createdAt": "2026-08-10T09:32:25Z",
+      "completedAt": "2026-08-10T09:32:25Z"
+    },
+    {
+      "id": "T005",
+      "title": "Deterministic insight-detection engine",
+      "phaseId": "P4",
+      "status": "COMPLETE",
+      "objective": "Deterministic insight-detection engine.",
+      "acceptanceCriteria": [
+        {
+          "id": "AC1",
+          "text": "insights.py detects biggest change, concentration, correlation and outliers without AI",
+          "met": true,
+          "metAt": "2026-08-10T09:50:31Z",
+          "evidence": "Read from the code and Git history; the project was not run; commit 53bf343"
+        }
+      ],
+      "dependsOn": [],
+      "relatedFiles": [
+        "profiling/insights.py"
+      ],
+      "requirementIds": [],
+      "createdAt": "2026-08-10T09:50:31Z",
+      "completedAt": "2026-08-10T09:50:31Z"
+    },
+    {
+      "id": "T006",
+      "title": "Chart selector and Observable Plot rendering",
+      "phaseId": "P5",
+      "status": "COMPLETE",
+      "objective": "Chart selector and Observable Plot rendering.",
+      "acceptanceCriteria": [
+        {
+          "id": "AC1",
+          "text": "selector.py maps each insight category to a chart type and binds it to real dataframe columns, so a chart cannot reference a column that does not exist",
+          "met": true,
+          "metAt": "2026-08-10T09:50:31Z",
+          "evidence": "Read from the code and Git history; the project was not run; commit 53bf343"
+        }
+      ],
+      "dependsOn": [],
+      "relatedFiles": [
+        "rendering/charts.py",
+        "rendering/selector.py"
+      ],
+      "requirementIds": [],
+      "createdAt": "2026-08-10T09:32:25Z",
+      "completedAt": "2026-08-10T09:50:31Z"
+    },
+    {
+      "id": "T007",
+      "title": "Report builder, templates and archive index",
+      "phaseId": "P5",
+      "status": "COMPLETE",
+      "objective": "Report builder, templates and archive index.",
+      "acceptanceCriteria": [
+        {
+          "id": "AC1",
+          "text": "The site builder renders report pages, an archive index and feeds into docs/",
+          "met": true,
+          "metAt": "2026-08-10T10:13:12Z",
+          "evidence": "Read from the code and Git history; the project was not run; commit 97ef89d"
+        }
+      ],
+      "dependsOn": [],
+      "relatedFiles": [
+        "publish/build_site.py",
+        "rendering/templates/base.css",
+        "rendering/templates/index.html",
+        "rendering/templates/report.html"
+      ],
+      "requirementIds": [],
+      "createdAt": "2026-08-10T09:32:25Z",
+      "completedAt": "2026-08-10T10:13:12Z"
+    },
+    {
+      "id": "T008",
+      "title": "Humanised field names, data-period badge and web-searched context",
+      "phaseId": "P5",
+      "status": "COMPLETE",
+      "objective": "Humanised field names, data-period badge and web-searched context.",
+      "acceptanceCriteria": [
+        {
+          "id": "AC1",
+          "text": "naming.py humanises field names and pass_context.py adds a context section to the report",
+          "met": true,
+          "metAt": "2026-08-10T10:13:12Z",
+          "evidence": "Read from the code and Git history; the project was not run; commit 97ef89d"
+        }
+      ],
+      "dependsOn": [],
+      "relatedFiles": [
+        "analyst/pass_context.py",
+        "profiling/naming.py"
+      ],
+      "requirementIds": [],
+      "createdAt": "2026-08-10T10:13:12Z",
+      "completedAt": "2026-08-10T10:13:12Z"
+    },
+    {
+      "id": "T009",
+      "title": "Daily publish workflow on GitHub Actions with Pages deploy",
+      "phaseId": "P6",
+      "status": "COMPLETE",
+      "objective": "Daily publish workflow on GitHub Actions with Pages deploy.",
+      "acceptanceCriteria": [
+        {
+          "id": "AC1",
+          "text": "publish.yml runs run.py daily at 06:00 UTC and commits docs/ and the database back to main",
+          "met": true,
+          "metAt": "2026-08-10T09:32:25Z",
+          "evidence": "Read from the code and Git history; the project was not run; commit 1517bf8"
+        },
+        {
+          "id": "AC2",
+          "text": "origin/main carries github-actions[bot] \"Publish: automated run\" commits, the first at 2026-08-10T11:05:48Z",
+          "met": true,
+          "metAt": "2026-08-10T09:32:25Z",
+          "evidence": "Read from the code and Git history; the project was not run; commit 1517bf8"
+        }
+      ],
+      "dependsOn": [],
+      "relatedFiles": [
+        ".github/workflows/publish.yml"
+      ],
+      "requirementIds": [],
+      "createdAt": "2026-08-10T09:32:25Z",
+      "completedAt": "2026-08-10T09:32:25Z"
+    },
+    {
+      "id": "T010",
+      "title": "Public \"Run now\" trigger through a Cloudflare Worker",
+      "phaseId": "P6",
+      "status": "COMPLETE",
+      "objective": "Public \"Run now\" trigger through a Cloudflare Worker.",
+      "acceptanceCriteria": [
+        {
+          "id": "AC1",
+          "text": "The Worker holds the GitHub token server-side and enforces a rate limit before dispatching the workflow",
+          "met": true,
+          "metAt": "2026-08-10T10:24:18Z",
+          "evidence": "Read from the code and Git history; the project was not run; commit e27432f"
+        }
+      ],
+      "dependsOn": [],
+      "relatedFiles": [
+        "rendering/templates/index.html",
+        "worker/.gitignore",
+        "worker/index.js",
+        "worker/wrangler.toml"
+      ],
+      "requirementIds": [],
+      "createdAt": "2026-08-10T09:32:25Z",
+      "completedAt": "2026-08-10T10:24:18Z"
+    },
+    {
+      "id": "T011",
+      "title": "ntfy push notification on publish",
+      "phaseId": "P6",
+      "status": "NOT_STARTED",
+      "objective": "ntfy push notification on publish.",
+      "acceptanceCriteria": [
+        {
+          "id": "AC1",
+          "text": "notify.py sends a push when NTFY_TOPIC is set (today it is a no-op that prints what it would have sent)",
+          "met": false
+        }
+      ],
+      "dependsOn": [],
+      "relatedFiles": [
+        "publish/notify.py"
+      ],
+      "requirementIds": [],
+      "createdAt": "2026-08-10T09:32:25Z",
+      "notes": "README: a no-op until NTFY_TOPIC is set as a repo secret or env var."
+    },
+    {
+      "id": "T012",
+      "title": "Per-candidate failure isolation with a single re-roll",
+      "phaseId": "P7",
+      "status": "COMPLETE",
+      "objective": "Per-candidate failure isolation with a single re-roll.",
+      "acceptanceCriteria": [
+        {
+          "id": "AC1",
+          "text": "A failure in one candidate is caught and the run re-rolls once, then skips cleanly with no broken report published",
+          "met": true,
+          "metAt": "2026-08-10T11:00:30Z",
+          "evidence": "Read from the code and Git history; the project was not run; commit 188694f"
+        }
+      ],
+      "dependsOn": [],
+      "relatedFiles": [
+        "run.py"
+      ],
+      "requirementIds": [],
+      "createdAt": "2026-08-10T09:32:25Z",
+      "completedAt": "2026-08-10T11:00:30Z"
+    },
+    {
+      "id": "T013",
+      "title": "Scope the 30-day recency exclusion by dataset, not resource",
+      "phaseId": "P2",
+      "status": "COMPLETE",
+      "objective": "Scope the 30-day recency exclusion by dataset, not resource.",
+      "acceptanceCriteria": [
+        {
+          "id": "AC1",
+          "text": "Recency exclusion keys on the dataset (package) so a dataset with several resources is not re-picked",
+          "met": true,
+          "metAt": "2026-08-10T10:35:20Z",
+          "evidence": "Read from the code and Git history; the project was not run; commit 4fab50a"
+        }
+      ],
+      "dependsOn": [],
+      "relatedFiles": [
+        "discovery/discover.py"
+      ],
+      "requirementIds": [],
+      "createdAt": "2026-08-10T09:32:25Z",
+      "completedAt": "2026-08-10T10:35:20Z"
+    },
+    {
+      "id": "T014",
+      "title": "Manually reviewed backlog of early reports before unattended running",
+      "phaseId": "P7",
+      "status": "NOT_STARTED",
+      "objective": "Manually reviewed backlog of early reports before unattended running.",
+      "acceptanceCriteria": [
+        {
+          "id": "AC1",
+          "text": "A small backlog of early reports is reviewed by a person before the pipeline runs fully unattended (spec section 11, Phase 7)",
+          "met": false
+        }
+      ],
+      "dependsOn": [],
+      "relatedFiles": [],
+      "requirementIds": [],
+      "createdAt": "2026-08-10T09:32:25Z",
+      "notes": "No evidence found. The first automated bot publish is dated well inside the first day of the repository. See DR-001."
+    },
+    {
+      "id": "T015",
+      "title": "Widen discovery to the whole catalogue: CSO JSON-stat reader fix, sampled probing, publisher cap",
+      "phaseId": "P2",
+      "status": "COMPLETE",
+      "objective": "Discovery saw 19 of 23,109 datasets and 5 passed scoring, so the same topics repeated. Make CSO JSON-stat tables (about 14,200) reachable and sample the catalogue each run.",
+      "acceptanceCriteria": [
+        {
+          "id": "AC1",
+          "text": "The PxStat connector parses a real CSO JSON-stat 1.0 table into a dataframe with readable column names",
+          "met": true,
+          "metAt": "2026-12-20T18:52:54Z",
+          "evidence": "Fetched 14 real CSO tables through connectors.fetch; columns are labels (Year, Sex, ...). Offline test test_json_stat_1_parses_with_labels_and_one_statistic passes."
+        },
+        {
+          "id": "AC2",
+          "text": "Discovery probes the json-stat resource of CSO packages and not the CSV/px/XLSX siblings that share the same URL pattern",
+          "met": true,
+          "metAt": "2026-12-20T18:52:54Z",
+          "evidence": "select_resources keeps only the json-stat resource; test_select_resources_keeps_only_json_stat_for_cso passes. Live refresh probed 1 resource per CSO package."
+        },
+        {
+          "id": "AC3",
+          "text": "Each refresh probes a bounded random sample of not-yet-probed catalogue packages and keeps earlier scores in SQLite",
+          "met": true,
+          "metAt": "2026-12-20T18:52:54Z",
+          "evidence": "sample_catalogue_packages skips known package ids and probes 40 per run. A scratch refresh grew the pool from 19 to 59 packages and kept earlier rows."
+        },
+        {
+          "id": "AC4",
+          "text": "Oversized cubes are rejected before expansion, so a run cannot exhaust memory or time",
+          "met": true,
+          "metAt": "2026-12-20T18:52:54Z",
+          "evidence": "MAX_BYTES (15 MB stream cap) and MAX_CELLS (250,000) in connectors/pxstat.py; test_oversized_cube_rejected_before_unpivot passes. 3 of 40 sampled cubes were rejected live."
+        },
+        {
+          "id": "AC5",
+          "text": "A pick cannot be dominated by one publisher: CSO share of the eligible pool is capped",
+          "met": true,
+          "metAt": "2026-12-20T18:52:54Z",
+          "evidence": "_pick_publisher_balanced caps a publisher at 50%. 400 simulated picks gave CSO 206 (51%); test_publisher_cap_limits_dominant_publisher passes."
+        },
+        {
+          "id": "AC6",
+          "text": "Against a scratch copy of the database, a refresh yields several eligible non-API datasets; no Anthropic call is made",
+          "met": true,
+          "metAt": "2026-12-20T18:52:54Z",
+          "evidence": "Scratch-DB refresh raised eligible packages from 5 to 42 across 4 publishers; 400 picks hit 41 distinct datasets. Profiling, insights and chart selection ran on 6 CSO tables with the anthropic module never imported."
+        }
+      ],
+      "dependsOn": [
+        "T002"
+      ],
+      "relatedFiles": [
+        "connectors/pxstat.py",
+        "connectors/__init__.py",
+        "discovery/discover.py",
+        "discovery/probe.py",
+        "discovery/scoring.py",
+        "config.py",
+        "tests/test_discovery_widening.py"
+      ],
+      "requirementIds": [],
+      "createdAt": "2026-12-20T18:48:26Z",
+      "completedAt": "2026-12-20T18:52:54Z",
+      "notes": "Not verified end to end: no full pipeline run was made because it spends Anthropic credits and the CI key is currently rejected (401)."
+    }
+  ]
+}

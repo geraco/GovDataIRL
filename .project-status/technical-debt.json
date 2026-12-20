@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1.0.0",
+  "items": [
+    {
+      "id": "TD-001",
+      "description": "No automated tests are tracked. The spec says the profiling engine must be testable on its own with fixed sample datasets, and the insight engine and chart selector are deterministic, so all three are easy to cover.",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "suggestedResolution": "Add tests for profiler.py, insights.py and selector.py over small fixed dataframes, plus a test that the selector never emits a column the dataframe lacks.",
+      "relatedFiles": [
+        "profiling/profiler.py",
+        "profiling/insights.py",
+        "rendering/selector.py"
+      ]
+    },
+    {
+      "id": "TD-002",
+      "description": "Python dependencies in requirements.txt are lower-bounded ranges (>=), not pinned, and are installed fresh on every daily CI run. The Anthropic API key is scoped to the run step only, not the install step, which limits the exposure. This already bit once: pandas 3 changed text columns from object to str and silently disabled the categorical check in discovery (fixed in T015).",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "suggestedResolution": "Pin exact versions (and ideally hashes) in requirements.txt.",
+      "relatedFiles": [
+        "requirements.txt",
+        ".github/workflows/publish.yml"
+      ]
+    },
+    {
+      "id": "TD-003",
+      "description": "The public trigger rate limit is global: one key, default 900 seconds. Anyone can start a paid run whenever the window is open, up to about 96 runs a day, each spending Anthropic credits. There is no per-caller limit or authentication.",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "introducedBy": "T010",
+      "suggestedResolution": "Decide an acceptable daily cost ceiling; consider a longer window or a daily cap in the Worker.",
+      "relatedFiles": [
+        "worker/index.js",
+        "worker/wrangler.toml"
+      ]
+    },
+    {
+      "id": "TD-004",
+      "description": "The local checkout is behind origin/main by the bot's daily publish commits (4 as of the last fetch), because the workflow commits docs/ and the database to main.",
+      "severity": "LOW",
+      "status": "OPEN",
+      "suggestedResolution": "Pull before working here to avoid conflicts on docs/ and db/datagovie.sqlite."
+    },
+    {
+      "id": "TD-005",
+      "description": "The README notes the candidate pool is small (about 19 packages tagged API), so the same few datasets recur until picks age out of the 30-day exclusion.",
+      "severity": "LOW",
+      "status": "OPEN",
+      "suggestedResolution": "Widen discovery beyond res_format:API if variety matters.",
+      "relatedFiles": [
+        "discovery/discover.py"
+      ]
+    },
+    {
+      "id": "TD-006",
+      "description": "About 7,300 datasets from other publishers are CSV with no CSV connector, so discovery cannot use them. Phase 2 of T015.",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "targetPhaseId": "P2",
+      "suggestedResolution": "Add a CSV connector with delimiter and type inference, size-capped like the PxStat connector.",
+      "relatedFiles": [
+        "connectors/__init__.py",
+        "discovery/probe.py"
+      ]
+    },
+    {
+      "id": "TD-007",
+      "description": "config.ROW_CAP (20,000) is defined but nothing applies it. Only the PxStat connector has a size cap (T015); datastore and JSON connectors are uncapped.",
+      "severity": "LOW",
+      "status": "OPEN",
+      "targetPhaseId": "P7",
+      "suggestedResolution": "Apply ROW_CAP in the connectors or the profiler, or delete the constant.",
+      "relatedFiles": [
+        "config.py",
+        "connectors/datastore.py",
+        "connectors/generic_json.py"
+      ]
+    }
+  ]
+}

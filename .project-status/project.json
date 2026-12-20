@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "Ireland Open Data Analyst",
+  "description": "Discovers a live API-backed dataset on data.gov.ie, profiles it deterministically, detects insights, runs a two-pass AI narrative and fact-check, and publishes a static report to GitHub Pages.",
+  "specificationSource": "IRELAND_DATA_ANALYST_SPEC.md",
+  "repositoryUrl": "https://github.com/geraco/GovDataIRL",
+  "currentTaskId": null,
+  "currentPhaseId": "P7",
+  "createdAt": "2026-08-10T09:32:25Z",
+  "updatedAt": "2026-10-03T15:04:26Z",
+  "tags": [
+    "open-data",
+    "python",
+    "github-pages",
+    "public-site"
+  ]
+}

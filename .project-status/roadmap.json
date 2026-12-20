@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "1.0.0",
+  "phases": [
+    {
+      "id": "P1",
+      "name": "Connector proof of concept",
+      "order": 1,
+      "objective": "Four connector strategies producing clean dataframes from real data.gov.ie resources."
+    },
+    {
+      "id": "P2",
+      "name": "Discovery and scoring",
+      "order": 2,
+      "objective": "Candidate pool, viability probe, interestingness scoring, weighted random pick with recency exclusion."
+    },
+    {
+      "id": "P3",
+      "name": "Profiling engine",
+      "order": 3,
+      "objective": "Deterministic statistics, independent of AI."
+    },
+    {
+      "id": "P4",
+      "name": "AI analyst pipeline",
+      "order": 4,
+      "objective": "Claude passes over the profile and insights, with fact-check."
+    },
+    {
+      "id": "P5",
+      "name": "Report builder and design",
+      "order": 5,
+      "objective": "Templates, CSS, chart rendering, archive index."
+    },
+    {
+      "id": "P6",
+      "name": "Publish and schedule",
+      "order": 6,
+      "objective": "Deploy pipeline, cron, notification."
+    },
+    {
+      "id": "P7",
+      "name": "Hardening",
+      "order": 7,
+      "objective": "Re-roll, failure handling, reviewed early reports before unattended running."
+    }
+  ]
+}

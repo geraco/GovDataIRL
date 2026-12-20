@@ -6,6 +6,7 @@ aren't labelled format=API — confirmed against live data.gov.ie, e.g. CSV
 resources with datastore_active=true). Both are CKAN Action API endpoints
 listed in spec §3.1.
 """
+import random
 import time
 
 import httpx
@@ -75,7 +76,9 @@ def probe_resource(resource: dict, package: dict) -> dict:
         row["reachable"] = True
         row["row_estimate"] = len(df)
         row["col_estimate"] = df.shape[1]
-        row["has_numeric"] = df.select_dtypes(include="number").shape[1] >= 2
+        numeric_cols = df.select_dtypes(include="number").shape[1]
+        # PxStat tables are unpivoted to long format: one value column by design.
+        row["has_numeric"] = numeric_cols >= 2 or (shape == "pxstat" and numeric_cols >= 1)
         row["has_temporal"] = _has_temporal(df)
         row["has_categorical"] = _has_categorical(df)
     except (NotNarrable, Exception) as e:
@@ -93,16 +96,49 @@ def _has_temporal(df: pd.DataFrame) -> bool:
 
 def _has_categorical(df: pd.DataFrame) -> bool:
     for c in df.columns:
-        if df[c].dtype == object and 1 < df[c].nunique() <= max(50, len(df) * 0.5):
+        # pandas 3 stores text as "str", not "object": test for text, not for object.
+        if pd.api.types.is_string_dtype(df[c]) and 1 < df[c].nunique() <= max(50, len(df) * 0.5):
             return True
     return False
+
+
+def sample_catalogue_packages(known_package_ids: set[str], n: int) -> list[dict]:
+    """A random page of CSO-style JSON-stat packages not probed before.
+
+    The catalogue has ~14,000 of these, far too many to probe in one run, so
+    each run probes a fresh random slice and the scores accumulate in SQLite.
+    Tries a few random offsets in case a page is all already-known packages."""
+    fq = 'res_format:"json-stat"'
+    total = _ckan_get("package_search", fq=fq, rows=0)["count"]
+    fresh: dict[str, dict] = {}
+    for _ in range(4):
+        start = random.randint(0, max(total - n, 0))
+        try:
+            page = _ckan_get("package_search", fq=fq, rows=n, start=start, sort="id asc")
+        except Exception:
+            continue
+        for pkg in page["results"]:
+            if pkg["id"] not in known_package_ids:
+                fresh[pkg["id"]] = pkg
+        if len(fresh) >= n:
+            break
+    return list(fresh.values())[:n]
+
+
+def select_resources(pkg: dict) -> list[dict]:
+    """Resources worth probing. CSO publishes each table as CSV, px, XLSX and
+    json-stat from one URL pattern, and detect_shape labels all four 'pxstat'.
+    Only the json-stat one is parseable, so keep just that."""
+    resources = [r for r in pkg.get("resources", []) if detect_shape(r) != "wfs"]
+    px = [r for r in resources if detect_shape(r) == "pxstat"]
+    px = [r for r in px if (r.get("format") or "").lower() == "json-stat"][:1]
+    return [r for r in resources if detect_shape(r) != "pxstat"] + px
 
 
 def probe_all(packages: list[dict]) -> list[dict]:
     rows = []
     for pkg in packages:
-        narratable_resources = [r for r in pkg.get("resources", []) if detect_shape(r) != "wfs"]
-        for resource in narratable_resources[:MAX_RESOURCES_PER_PACKAGE]:
+        for resource in select_resources(pkg)[:MAX_RESOURCES_PER_PACKAGE]:
             rows.append(probe_resource(resource, pkg))
             time.sleep(CKAN_REQUEST_DELAY_SECONDS)
     return rows

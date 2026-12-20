@@ -1,0 +1,85 @@
+{
+  "schemaVersion": "1.0.0",
+  "decisions": [
+    {
+      "id": "ADR-001",
+      "title": "Deterministic chart selector replaces the AI chart-spec pass",
+      "status": "ACCEPTED",
+      "decision": "rendering/selector.py maps insight categories to chart types and binds real dataframe columns. The spec's Pass B (AI proposing chart fields) is removed.",
+      "context": "The AI-proposed field binding produced hallucinated-column bugs during development (README).",
+      "reason": "Code does not have that failure mode; the AI keeps only the editorial judgement of which insight is the story. Recorded in the README.",
+      "alternatives": [
+        "Keep Pass B and validate its output: not chosen"
+      ],
+      "relatedTasks": [
+        "T004",
+        "T006"
+      ]
+    },
+    {
+      "id": "ADR-002",
+      "title": "GitHub Pages replaces Netlify",
+      "status": "ACCEPTED",
+      "decision": "Deployment is GitHub Pages branch-deploy from main:/docs. Netlify was dropped.",
+      "context": "The spec named Netlify for the deploy pipeline.",
+      "reason": "Recorded in the README (\"Netlify was dropped entirely in favour of GitHub Pages\"). docs/ is the required folder name for branch-deploy.",
+      "alternatives": [
+        "Netlify: dropped"
+      ],
+      "relatedTasks": [
+        "T009"
+      ]
+    },
+    {
+      "id": "ADR-003",
+      "title": "SQLite database and reports are committed to the repository",
+      "status": "ACCEPTED",
+      "decision": "db/datagovie.sqlite and the generated reports are committed by the workflow on every run.",
+      "context": "CI checkouts are ephemeral.",
+      "reason": "Run history and the candidate pool persist and the archive accumulates (README). Consequence: the bot commits to main daily, so local checkouts fall behind.",
+      "alternatives": [
+        "Keep state outside the repository: not chosen"
+      ],
+      "relatedTasks": [
+        "T009"
+      ]
+    },
+    {
+      "id": "ADR-004",
+      "title": "Sample the full catalogue each run instead of probing an API-tagged pool",
+      "status": "ACCEPTED",
+      "decision": "Discovery keeps the res_format:API pool and adds a random sample of unprobed CSO json-stat packages per run. Probe results accumulate in SQLite. A per-publisher cap limits CSO's share of the pick.",
+      "context": "The res_format:API pool is 17 datasets of 23,109, and 14 of its 19 packages were unreachable or low scoring, so five topics repeated.",
+      "reason": "Matches the spec's rolling-refresh intent (section 3.3). Cost per run is unchanged: one dataset, two Claude calls. Probing makes no AI calls.",
+      "alternatives": [
+        "Probe the whole catalogue every run: not chosen, about 21k fetches at 1s throttle cannot finish in a run",
+        "Only widen the weights among the existing 5 datasets: not chosen, does not add datasets",
+        "Build the CSV connector first: deferred to phase 2, 7,300 datasets but needs a new connector and schema inference"
+      ],
+      "relatedTasks": [
+        "T015"
+      ]
+    }
+  ],
+  "decisionsRequired": [
+    {
+      "id": "DR-001",
+      "question": "The spec requires a manually reviewed backlog of early reports before the pipeline runs fully unattended. The workflow was publishing automatically within hours of the first commit. Accept that as a deliberate deviation, or review the published reports now?",
+      "background": "Spec section 11, Phase 7. The first github-actions[bot] publish on origin/main is dated 2026-08-10T11:05:48Z; the repository's first commit is 2026-08-10T09:32:25Z. Each report goes to a public GitHub Pages site. Pass C fact-checks each report against the profile, but no human review is recorded.",
+      "options": [
+        {
+          "label": "Accept the deviation",
+          "description": "Record it as an approved deviation from spec section 11."
+        },
+        {
+          "label": "Review the published reports",
+          "description": "Read the existing reports and record the review under T014."
+        }
+      ],
+      "affectedTasks": [
+        "T014"
+      ],
+      "raisedAt": "2026-10-03T15:04:26Z"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "1.0.0",
+  "retention": {
+    "maxEvents": 2000
+  },
+  "events": [
+    {
+      "timestamp": "2026-10-03T15:00:57.852Z",
+      "type": "NOTE",
+      "message": "Status tracking initialised",
+      "source": "TOOL"
+    }
+  ]
+}

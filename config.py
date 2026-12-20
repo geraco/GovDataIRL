@@ -19,6 +19,8 @@ ANALYST_MODEL = os.environ.get("ANALYST_MODEL", "claude-sonnet-4-5")
 ROW_CAP = 20_000
 RECENCY_EXCLUSION_DAYS = 30
 INTERESTINGNESS_THRESHOLD = 50
+CATALOGUE_SAMPLE_SIZE = 40   # new catalogue packages probed per run (T015)
+PUBLISHER_MAX_SHARE = 0.5    # no single publisher gets more than this share of picks
 
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC")  # unset = notification skipped
 
