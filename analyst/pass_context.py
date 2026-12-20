@@ -50,13 +50,18 @@ def research_context(metadata: dict, narrative: dict) -> dict | None:
             f"Description: {metadata.get('description', '')[:500]}"
         )
         resp = client.messages.create(
-            model=ANALYST_MODEL, max_tokens=600,
+            # max_tokens covers thinking and search turns, not just the 60-word note.
+            model=ANALYST_MODEL, max_tokens=2000,
+            thinking={"type": "between_tools"}, output_config={"effort": "low"},
             system=SYSTEM_PROMPT,
             tools=[{"type": "web_search_20250305", "name": "web_search", "max_uses": 3}],
             messages=[{"role": "user", "content": user_content}],
         )
-    except Exception:
-        return None  # web search unavailable/failed — the report still publishes without it
+    except Exception as e:
+        # Web search unavailable/failed — the report still publishes without it,
+        # but log why so a broken call can't silently remove the section for good.
+        print(f"[context] web-search pass failed: {type(e).__name__}: {e}")
+        return None
 
     text = "".join(b.text for b in resp.content if b.type == "text").strip()
     if not text:

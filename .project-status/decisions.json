@@ -59,6 +59,22 @@
       "relatedTasks": [
         "T015"
       ]
+    },
+    {
+      "id": "ADR-005",
+      "title": "Use claude-sonnet-5-5 with auto tool choice instead of a forced tool",
+      "status": "ACCEPTED",
+      "decision": "ANALYST_MODEL defaults to claude-sonnet-5-5. call_structured uses tool_choice auto with an instruction to call the tool, and raises if no tool call comes back. Thinking stays adaptive at effort medium; the context pass uses between_tools at low effort.",
+      "context": "claude-sonnet-4-5 was retired on 2026-11-30 and every scheduled run has failed with a 404 since. Sonnet 5.5 rejects tool_choice type 'tool' with a 400.",
+      "reason": "Anthropic's documented replacement, supported to at least 2027-09-28. A failure to call the tool already degrades into a per-candidate failure and a single re-roll (T012), so a missed tool call cannot publish a broken report.",
+      "alternatives": [
+        "claude-sonnet-4-6: no code change needed, but retirement is not before 2027-02-17, so the same outage would return within two months",
+        "strict tools with additionalProperties false: not chosen, the schemas use minItems/maxItems and a conditional field, and an unsupported keyword would return a 400",
+        "claude-haiku-5-5: cheaper, not chosen, because the fact-check pass depends on careful reading of the profile"
+      ],
+      "relatedTasks": [
+        "T016"
+      ]
     }
   ],
   "decisionsRequired": [

@@ -14,7 +14,7 @@ CKAN_BASE = "https://data.gov.ie/api/3/action"
 CKAN_REQUEST_DELAY_SECONDS = 1.0  # self-throttle during discovery probing
 
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY")
-ANALYST_MODEL = os.environ.get("ANALYST_MODEL", "claude-sonnet-4-5")
+ANALYST_MODEL = os.environ.get("ANALYST_MODEL", "claude-sonnet-5-5")
 
 ROW_CAP = 20_000
 RECENCY_EXCLUSION_DAYS = 30
