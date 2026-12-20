@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title> — Ireland Open Data Analyst</title>
+<link rel="icon" href="../brand/favicon.png">
+<style>
+@font-face { font-family: Inter; src: url("../brand/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root {
+  --bg: #fbf8ef;
+  --fg: #1d1b19;
+  --muted: #504e47;
+  --rule: #c6bdab;
+  --accent: #b83410;
+  --gold: #ffcf47;
+}
+* { box-sizing: border-box; }
+body {
+  width: min(1210px, 89%); margin: auto;
+  background: var(--bg); color: var(--fg);
+  font: 1rem/1.6 Inter, sans-serif;
+}
+a { color: var(--accent); }
+button, select { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0; }
+.mast, nav, .actions, #reports { display: flex; align-items: center; gap: 1.5rem; }
+.mast { justify-content: space-between; padding: 24px 0; border-bottom: 2px solid; }
+.mast a, .actions { color: inherit; font-size: .95rem; font-weight: 640; text-decoration: none; }
+.mast .brand { font: 850 2.2rem/1 Inter, sans-serif; letter-spacing: -.06em; }
+.brand span, em, .mast a:hover, #run-now-btn:hover { color: var(--accent); }
+nav a:last-child { padding: 7px 18px; border: 2px solid; border-radius: 32px; }
+h1, h2 { font: 400 clamp(42px,5.57vw,76px)/1.04 Georgia,serif; letter-spacing: -.048em; margin: 0; }
+.kicker { font: bold .8rem/1.5 monospace; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 20px; }
+.kicker:before { content: ""; display: inline-block; width: .78em; height: .78em; margin-right: .75em; border-radius: 50%; background: var(--accent); }
+.hero { display: grid; grid-template-columns: 59% 41%; align-items: center; padding: clamp(40px,4vw,64px) 0; }
+.hero p { max-width: 32rem; font-size: clamp(17px,1.42vw,20px); line-height: 1.5; margin: 24px 0; }
+.browse { background: var(--gold); color: inherit; border: 2px solid; box-shadow: 3px 3px; border-radius: 30px; text-decoration: none; padding: 11px 22px; }
+.browse:hover { transform: translateY(-2px); }
+#run-now-btn { border-bottom: 2px solid var(--accent); }
+#run-now-btn:disabled { opacity: .6; cursor: wait; }
+.stamp, #run-now-status { margin-top: 16px; font: .78rem monospace; color: var(--muted); }
+#run-now-status:empty { display: none; }
+
+/* ProVibed portrait and caption */
+.face { position:relative; isolation:isolate; padding:12% 12% 10%; transform:rotate(5deg); background:none; border:0; color:inherit; cursor:pointer; min-width:0 }
+.face:before { content:""; position:absolute; inset:10% 6% 6%; background:var(--gold) radial-gradient(#0002 .8px,transparent 1px) 0 0/5px 5px; border:2px solid; border-radius:50%; z-index:-1 }
+.face img { display:block; width:100%; height:auto; transform:rotate(-12deg) }
+.face:hover img { transform:rotate(-5deg) translateY(-5px) }
+.quote { position:absolute; bottom:1%; right:1%; background:white; border:2px solid; box-shadow:3px 4px; transform:rotate(-10deg); padding:9px 16px; font:bold italic clamp(15px,1.6vw,22px) Georgia,serif; max-width:96% }
+.quote:after { content:""; position:absolute; left:25%; top:-10px; width:15px; height:15px; background:white; border-left:2px solid; border-top:2px solid; transform:skew(22deg) rotate(45deg) }
+
+#reports { border-top: 2px solid; padding: 26px 0; gap: 12px; flex-wrap: wrap; }
+h2 { font-size: clamp(38px,4vw,60px); margin-right: auto; }
+select { border: 1px solid; padding: 9px 14px; border-radius: 24px; font-size: .9rem; max-width: 34%; text-overflow: ellipsis; }
+.archive-list { padding-bottom: 4rem; }
+.archive-item { position: relative; border-top: 1px solid var(--rule); padding: 26px 6% 26px 0; }
+.archive-item a.title { display: block; max-width: 55ch; font: clamp(23px,2.25vw,34px)/1.17 Georgia,serif; letter-spacing: -.025em; color: inherit; text-decoration: none; }
+.title:after { content: "↗"; position: absolute; top: 26px; right: 0; color: var(--accent); }
+.archive-item .row { display: flex; gap: 8px 18px; align-items: center; flex-wrap: wrap; margin-top: 14px; font: .8rem/1.4 monospace; color: var(--muted); }
+.pub-badge { font: 650 .85rem Inter,sans-serif; }
+.archive-item a.title:hover { color: var(--accent); }
+.conf-dots { display: flex; gap: 2px; align-items: center; }
+.conf-dots .dot { width: 6px; height: 6px; border-radius: 1px; display: inline-block; background: var(--rule); }
+.conf-dots .dot.on { background: var(--accent); }
+.freshness { font-weight: 500; }
+.freshness.fresh { color: #3A7A5E; }
+.freshness.aging { color: #845908; }
+.freshness.stale { color: var(--accent); }
+
+/* ---- report page ---- */
+.report-wrap { overflow-wrap: anywhere; max-width: 720px; margin: auto; padding: 3rem 0 5rem; }
+.report-wrap h1 { font-size: clamp(2rem,4vw,3.4rem); margin: 0.2em 0 0.4em; }
+.report-wrap .headline { font-size: 1.4rem; color: var(--accent); margin: 1.2em 0 0.6em; }
+.meta { color: var(--muted); font-size: 0.9rem; }
+.meta a { color: var(--muted); }
+.badge {
+  display: inline-block; border: 1px solid var(--rule); border-radius: 999px;
+  padding: 0.15em 0.7em; font-size: 0.8rem; color: var(--muted);
+}
+.badge.data-period { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.observations { padding-left: 1.2em; }
+.observations li { margin: 0.6em 0; }
+
+.why-it-matters {
+  margin: 1.5rem 0; padding: 1rem 1.25rem;
+  background: color-mix(in srgb, var(--accent) 4%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent); border-radius: 4px;
+}
+.why-it-matters .kicker { margin-bottom: 0.4rem; }
+.why-it-matters p { margin: 0; font-size: 0.95rem; }
+.why-it-matters .sources { margin-top: 0.6rem; font-size: 0.8rem; color: var(--muted); }
+.why-it-matters .sources a { color: var(--muted); }
+
+/* ---- Observable Plot chart embeds ---- */
+.chart-block {
+  width: 100%; margin: 2.25rem calc(-1 * (100vw - 680px) / 2 + 1.25rem) 2.25rem 0;
+  max-width: none; padding: 0;
+}
+@media (max-width: 760px) { .chart-block { margin: 2.25rem 0; } }
+.chart-title {
+  font-family: "Source Serif 4", Georgia, serif; font-weight: 600; font-size: 1.05rem;
+  margin: 0 0 0.75rem; color: var(--fg);
+}
+.obs-plot-container { min-height: 60px; }
+.obs-plot-container svg { max-width: 100%; height: auto; }
+details.chart-data { margin-top: 0.5rem; font-size: 0.85rem; color: var(--muted); }
+details.chart-data summary { cursor: pointer; }
+details.chart-data table { border-collapse: collapse; margin-top: 0.5rem; font-size: 0.85rem; }
+details.chart-data th, details.chart-data td { text-align: left; padding: 0.25em 0.9em 0.25em 0; border-bottom: 1px solid var(--rule); }
+.caveat {
+  border-left: 3px solid var(--accent); padding: 0.6em 1em;
+  background: color-mix(in srgb, var(--accent) 6%, transparent); margin: 2rem 0; font-size: 0.95rem;
+}
+details.source-method { margin-top: 2rem; font-size: 0.9rem; color: var(--muted); }
+details.source-method summary { cursor: pointer; color: var(--fg); font-weight: 600; }
+hr { border: none; border-top: 1px solid var(--rule); margin: 2.5rem 0; }
+.tabular-nums { font-variant-numeric: tabular-nums; }
+details.chart-data { overflow-x: auto; }
+@media (max-width: 760px) {
+  .mast { padding: 18px 0; }
+  .mast .brand { font-size: 1.75rem; }
+  nav, .mast { gap: 12px; }
+  .mast nav a { font-size: .8rem; }
+  nav a:last-child { padding: 4px 8px; }
+  .hero { grid-template-columns: 1fr; padding: 34px 0; }
+  .face { width: min(76%,320px); margin: 16px auto 0; }
+  .hero h1 { font-size: 10vw; }
+  .hero p { margin: 16px 0 22px; }
+  .actions { gap: 16px; }
+  .browse { padding: 10px 15px; }
+  h2 { width: 100%; }
+  select { flex: 1; min-width: 0; max-width: none; padding: 8px; }
+  .archive-item { padding-right: 0; }
+  .title:after { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="mast"><a class="brand" href="https://provibed.org/">ProVibed<span>.</span></a>
+  <a href="../index.html">← All reports</a>
+</header>
+<div class="report-wrap">
+  <div class="kicker">Ireland Open Data Analyst</div>
+  <h1>SPQ20 - Persons aged 15 years and over who participate in sport and/or physical activity</h1>
+  <p class="meta">
+    <span class="badge">Central Statistics Office</span>
+    <span class="badge">Creative Commons Attribution 4.0</span>
+    <span class="badge data-period">Data covers 2013</span>
+    &middot; dataset listing last updated 2022-01-03T23:45:31.734512
+  </p>
+
+  <p class="headline">In spring 2013, participation in Irish sport and exercise was dominated by individual activities like swimming, cycling, gym classes and golf, with a top rate of 29.8% and a typical rate of just 5.6%.</p>
+
+  
+  <div class="why-it-matters">
+    <div class="kicker">Why this matters</div>
+    <p>This 2013 snapshot shows that most Irish sport and exercise is done individually rather than in teams, which matters for how facilities and funding are planned. Swimming pools, cycle lanes and gyms serve far more people than pitches do. The dataset covers only spring 2013, so today's participation patterns may differ.</p>
+    
+  </div>
+  
+
+  <ul class="observations">
+    
+    <li>Participation rates ranged from 0.2% to 29.8%. The average was 8.0%, but the middle value was only 5.6%. That gap shows a few popular activities pull the average up, while most age-and-sport combinations have low participation.</li>
+    
+    <li>In the sample rows, swimming, cycling, gym/aerobics and golf reach the double digits. Examples include swimming at 20.1% for ages 55–64, cycling at 18.5% for the same group, and gym/aerobics at 17.2% for ages 35–44.</li>
+    
+    <li>Team and field sports draw far smaller shares in the sample. Soccer is 0.3% for people 65 and over and 2.2% for ages 45–54. Hurling and camogie is 0.9% for ages 35–44.</li>
+    
+    <li>Older adults are not left out of the popular activities. Ages 55–64 record 20.1% for swimming and 18.5% for cycling, and ages 45–54 record 13.3% for golf. Both swimming and cycling figures are higher than those for the 15–24 group in the sample, where cycling is 6.1%.</li>
+    
+    <li>The dataset covers 75 combinations of six age groups and 13 types of sport, all for one quarter (April–June 2013). It gives a snapshot, not a trend.</li>
+    
+  </ul>
+
+  
+
+  <div class="caveat"><strong>A caveat worth knowing:</strong> The data covers a single quarter (Q2 2013), so it shows nothing about change over time. It may also not reflect today's habits. Several observations come from a 20-row sample of the 75 rows, so they may miss the full range of results.</div>
+
+  <details class="source-method">
+    <summary>Source &amp; method</summary>
+    <p>Dataset on data.gov.ie: <a href="https://data.gov.ie/dataset/spq20-persons-aged-15-years-and-over-who-participate-in-sport-andor-physical-activity">https://data.gov.ie/dataset/spq20-persons-aged-15-years-and-over-who-participate-in-sport-andor-physical-activity</a></p>
+    <p>API endpoint used: <code>https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset/SPQ20/JSON-stat/1.0/en</code></p>
+    <p>Licence: Creative Commons Attribution 4.0</p>
+    <p>Selected automatically — interestingness score 80/100
+       (has a time dimension, multiple numeric fields, and/or a categorical breakdown;
+       see the project's scoring method for details).</p>
+    <p>Published 2026-12-20T19:20:17.304501+00:00.</p>
+  </details>
+
+  <hr>
+  <p class="meta">Generated automatically by Ireland Open Data Analyst — every quantitative claim above
+     was checked against a computed value before publishing.</p>
+</div>
+</body>
+</html>
