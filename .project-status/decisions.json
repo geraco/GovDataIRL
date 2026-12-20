@@ -75,6 +75,23 @@
       "relatedTasks": [
         "T016"
       ]
+    },
+    {
+      "id": "ADR-006",
+      "title": "Reject oversized CSVs instead of truncating them; require a time field to pass",
+      "status": "ACCEPTED",
+      "decision": "The CSV connector downloads at most 15 MB (stream cap plus a declared-size check) and rejects larger files. The interestingness gate rises from 50 to 55, which means a dataset needs a time field: without one the maximum score is 50.",
+      "context": "Non-CSO CSVs range from 70 bytes to 62 MB, and many are coordinate or address lists. A report needs a story, and a report built from the first 15 MB of a time series would describe only the early part of it.",
+      "reason": "Rejecting is honest and keeps a run bounded; truncation would publish statistics that look complete but are not. Requiring a time field keeps reports about change, which is what the insight engine detects. The pool is now large enough that excluding these costs little.",
+      "alternatives": [
+        "Read the first N rows of large files: not chosen, biases trends and period labels toward the start of the file",
+        "Row-sample large files: not chosen, needs the whole download anyway and distorts counts and rankings",
+        "Keep the gate at 50: not chosen, lets coordinate and address lists through",
+        "Probe with a Range request only: not chosen, several servers ignore Range and the probe would then pass files the full fetch rejects"
+      ],
+      "relatedTasks": [
+        "T017"
+      ]
     }
   ],
   "decisionsRequired": [

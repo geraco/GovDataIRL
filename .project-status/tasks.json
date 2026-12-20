@@ -467,6 +467,73 @@
       "requirementIds": [],
       "completedAt": "2026-12-20T19:05:26Z",
       "notes": "Verified on a fixed sample, not by a full pipeline run (that publishes to the public site)."
+    },
+    {
+      "id": "T017",
+      "title": "CSV connector: make the ~7,300 non-CSO CSV datasets usable (phase 2 of the catalogue widening)",
+      "phaseId": "P2",
+      "objective": "About 7,300 datasets from other publishers are CSV and no connector reads them. Add one that copes with the quirks seen in a 40-resource survey (BOM, Latin-1, zip-wrapped files, preamble lines, ignored Range requests, dead links, one 62 MB file) and sample them in discovery.",
+      "acceptanceCriteria": [
+        {
+          "id": "AC1",
+          "text": "The connector parses CSVs with a BOM, a non-UTF-8 encoding, preamble lines before the header, other delimiters, and a single CSV inside a zip",
+          "met": true,
+          "metAt": "2026-12-20T19:13:46Z",
+          "evidence": "tests/test_csv_connector.py reproduces each quirk with fixed bytes: BOM, Latin-1 (declared) and cp1252 (undeclared), preamble lines, semicolon delimiter, one CSV in a zip. 32 offline tests pass."
+        },
+        {
+          "id": "AC2",
+          "text": "It raises NotNarrable for HTML pages, HTTP errors, oversized files, fewer than 5 rows and fewer than 2 columns",
+          "met": true,
+          "metAt": "2026-12-20T19:13:46Z",
+          "evidence": "Offline tests reject HTML, empty, <5 rows, single-column, a zip with two CSVs, a declared-oversize download (without starting it), and a connection error. A live probe also rejected a 503,010-cell cube."
+        },
+        {
+          "id": "AC3",
+          "text": "detect_shape routes CSV resources to it without capturing pxstat, datastore, arcgis or wfs resources",
+          "met": true,
+          "metAt": "2026-12-20T19:13:46Z",
+          "evidence": "test_shape_routing: CSV with 'api' in the URL routes to csv; CSO CSV stays pxstat; datastore_active, arcgis and json keep their shapes. A dead datastore dump on a CSV now falls back to the file (test_dead_datastore_dump_falls_back_to_the_csv_file)."
+        },
+        {
+          "id": "AC4",
+          "text": "Each refresh samples unprobed non-CSO CSV packages, and at most 2 CSV resources are probed per package",
+          "met": true,
+          "metAt": "2026-12-20T19:13:46Z",
+          "evidence": "discovery.sample_catalogue_packages takes a filter; CSV_SAMPLE_SIZE=30 non-CSO CSV packages are sampled per run. test_csv_resources_are_capped_per_package: 30 CSVs in one package yield 2 probes."
+        },
+        {
+          "id": "AC5",
+          "text": "Datasets with no time field cannot pass the interestingness gate, so lists of coordinates do not become reports",
+          "met": true,
+          "metAt": "2026-12-20T19:13:46Z",
+          "evidence": "INTERESTINGNESS_THRESHOLD is 55; test_dataset_without_a_time_field_cannot_pass_the_gate shows the best no-time score (50) fails and the same dataset with a time field passes."
+        },
+        {
+          "id": "AC6",
+          "text": "On real resources most parse, a scratch refresh yields eligible CSV datasets from several publishers, and profiling, insights and chart rendering run on real CSVs with no Anthropic call",
+          "met": true,
+          "metAt": "2026-12-20T19:13:46Z",
+          "evidence": "Live: 14 of 50 random packages eligible, 8 of 8 run through profiling, insights and chart rendering (chart HTML 2-267 KB). Scratch-DB refresh: eligible packages 5 -> 60 across 8 publishers (CSO, Met Eireann, Tusla, Dublin City Council, Marine Institute, Dept of Agriculture, Eurostat, Dept of Transport); 400 picks hit 58 distinct datasets. The anthropic module was never imported."
+        }
+      ],
+      "dependsOn": [
+        "T015"
+      ],
+      "relatedFiles": [
+        "config.py",
+        "connectors/__init__.py",
+        "connectors/csv_connector.py",
+        "discovery/discover.py",
+        "discovery/probe.py",
+        "discovery/scoring.py",
+        "tests/test_csv_connector.py"
+      ],
+      "status": "COMPLETE",
+      "createdAt": "2026-12-20T19:06:54Z",
+      "requirementIds": [],
+      "completedAt": "2026-12-20T19:13:46Z",
+      "notes": "Not verified: a full pipeline run on a CSV dataset (the AI narrative has only been exercised on a fixed sample, T016). About half of the 50 sampled probes failed for non-CSV reasons: ArcGIS and generic-JSON links, datastore dumps on other hosts, and non-CSV first resources."
     }
   ]
 }

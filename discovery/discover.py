@@ -3,10 +3,10 @@ import random
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
-from config import (CATALOGUE_SAMPLE_SIZE, INTERESTINGNESS_THRESHOLD,
+from config import (CATALOGUE_SAMPLE_SIZE, CSV_SAMPLE_SIZE, INTERESTINGNESS_THRESHOLD,
                     PUBLISHER_MAX_SHARE, RECENCY_EXCLUSION_DAYS)
 from db.store import connect, upsert
-from discovery.probe import (probe_all, pull_candidate_packages,
+from discovery.probe import (CSV_FQ, JSON_STAT_FQ, probe_all, pull_candidate_packages,
                              sample_catalogue_packages)
 from discovery.scoring import score
 
@@ -21,11 +21,12 @@ def refresh_candidate_pool():
     packages = pull_candidate_packages()
     with connect() as conn:
         known = {r["package_id"] for r in conn.execute("SELECT DISTINCT package_id FROM candidates")}
-    try:
-        packages += sample_catalogue_packages(known | {p["id"] for p in packages}, CATALOGUE_SAMPLE_SIZE)
-    except Exception as e:
-        # Sampling is an addition to the pool: if CKAN paging fails, the API pool still works.
-        print(f"[discover] catalogue sampling failed, using API pool only: {type(e).__name__}: {e}")
+    for fq, n in ((JSON_STAT_FQ, CATALOGUE_SAMPLE_SIZE), (CSV_FQ, CSV_SAMPLE_SIZE)):
+        try:
+            packages += sample_catalogue_packages(known | {p["id"] for p in packages}, n, fq)
+        except Exception as e:
+            # Sampling is an addition to the pool: if CKAN paging fails, the rest still works.
+            print(f"[discover] sampling '{fq}' failed, continuing without it: {type(e).__name__}: {e}")
 
     rows = probe_all(packages)
     now = datetime.now(timezone.utc).isoformat()

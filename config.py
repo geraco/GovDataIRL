@@ -18,8 +18,10 @@ ANALYST_MODEL = os.environ.get("ANALYST_MODEL", "claude-sonnet-5-5")
 
 ROW_CAP = 20_000
 RECENCY_EXCLUSION_DAYS = 30
-INTERESTINGNESS_THRESHOLD = 50
-CATALOGUE_SAMPLE_SIZE = 40   # new catalogue packages probed per run (T015)
+# 55 means "must have a time field": without one the best score is 50 (ADR-006).
+INTERESTINGNESS_THRESHOLD = 55
+CATALOGUE_SAMPLE_SIZE = 40   # new CSO json-stat packages probed per run (T015)
+CSV_SAMPLE_SIZE = 30         # new non-CSO CSV packages probed per run (T017)
 PUBLISHER_MAX_SHARE = 0.5    # no single publisher gets more than this share of picks
 
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC")  # unset = notification skipped

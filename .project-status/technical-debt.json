@@ -57,24 +57,25 @@
       "id": "TD-006",
       "description": "About 7,300 datasets from other publishers are CSV with no CSV connector, so discovery cannot use them. Phase 2 of T015.",
       "severity": "MEDIUM",
-      "status": "OPEN",
+      "status": "RESOLVED",
       "targetPhaseId": "P2",
       "suggestedResolution": "Add a CSV connector with delimiter and type inference, size-capped like the PxStat connector.",
       "relatedFiles": [
         "connectors/__init__.py",
         "discovery/probe.py"
-      ]
+      ],
+      "resolvedBy": "T017"
     },
     {
       "id": "TD-007",
-      "description": "config.ROW_CAP (20,000) is defined but nothing applies it. Only the PxStat connector has a size cap (T015); datastore and JSON connectors are uncapped.",
+      "description": "config.ROW_CAP (20,000) is applied only by the datastore connector. ArcGIS hard-codes its own 20,000 (resultRecordCount), PxStat and CSV have byte/cell caps (T015, T017), and the generic-JSON connector has no cap at all.",
       "severity": "LOW",
       "status": "OPEN",
       "targetPhaseId": "P7",
-      "suggestedResolution": "Apply ROW_CAP in the connectors or the profiler, or delete the constant.",
+      "suggestedResolution": "Cap response size in connectors/generic_json.py, and make ArcGIS use ROW_CAP instead of a literal.",
       "relatedFiles": [
         "config.py",
-        "connectors/datastore.py",
+        "connectors/arcgis.py",
         "connectors/generic_json.py"
       ]
     }

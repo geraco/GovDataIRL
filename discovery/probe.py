@@ -102,13 +102,17 @@ def _has_categorical(df: pd.DataFrame) -> bool:
     return False
 
 
-def sample_catalogue_packages(known_package_ids: set[str], n: int) -> list[dict]:
-    """A random page of CSO-style JSON-stat packages not probed before.
+JSON_STAT_FQ = 'res_format:"json-stat"'                                  # ~14,000 CSO tables
+CSV_FQ = 'res_format:CSV AND -organization:central-statistics-office'   # ~7,300 other publishers
+MAX_CSV_PER_PACKAGE = 2   # packages like Met Éireann or dublinbikes ship dozens of near-identical CSVs
 
-    The catalogue has ~14,000 of these, far too many to probe in one run, so
-    each run probes a fresh random slice and the scores accumulate in SQLite.
+
+def sample_catalogue_packages(known_package_ids: set[str], n: int, fq: str = JSON_STAT_FQ) -> list[dict]:
+    """A random page of catalogue packages matching fq that were never probed.
+
+    Each slice has thousands of packages, far too many to probe in one run, so
+    each run probes a fresh random sample and the scores accumulate in SQLite.
     Tries a few random offsets in case a page is all already-known packages."""
-    fq = 'res_format:"json-stat"'
     total = _ckan_get("package_search", fq=fq, rows=0)["count"]
     fresh: dict[str, dict] = {}
     for _ in range(4):
@@ -128,11 +132,14 @@ def sample_catalogue_packages(known_package_ids: set[str], n: int) -> list[dict]
 def select_resources(pkg: dict) -> list[dict]:
     """Resources worth probing. CSO publishes each table as CSV, px, XLSX and
     json-stat from one URL pattern, and detect_shape labels all four 'pxstat'.
-    Only the json-stat one is parseable, so keep just that."""
+    Only the json-stat one is parseable, so keep just that. CSV resources are
+    capped per package so one many-file package can't fill the probe budget."""
     resources = [r for r in pkg.get("resources", []) if detect_shape(r) != "wfs"]
     px = [r for r in resources if detect_shape(r) == "pxstat"]
     px = [r for r in px if (r.get("format") or "").lower() == "json-stat"][:1]
-    return [r for r in resources if detect_shape(r) != "pxstat"] + px
+    csvs = [r for r in resources if detect_shape(r) == "csv"][:MAX_CSV_PER_PACKAGE]
+    others = [r for r in resources if detect_shape(r) not in ("pxstat", "csv")]
+    return others + csvs + px
 
 
 def probe_all(packages: list[dict]) -> list[dict]:
