@@ -4,40 +4,54 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ site_title }}</title>
-<style>{{ css }}</style>
+<link rel="icon" href="brand/favicon.png">
+<style>
+@font-face { font-family: Inter; src: url("brand/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+{{ css }}
+</style>
 </head>
 <body>
 
-<div class="site-header">
+<header class="mast">
+  <a class="brand" href="https://provibed.org/">ProVibed<span>.</span></a>
+  <nav aria-label="Primary">
+    <a href="#reports">Reports</a>
+    <a href="feed.json">JSON</a>
+    <a href="feed.xml">RSS ↗</a>
+  </nav>
+</header>
+
+<section class="hero">
   <div>
-    <div class="kicker accent">Automated Data Journalism</div>
-    <h1>{{ site_title }}</h1>
-    <p class="tagline">Every report is generated from a live dataset, statistically profiled, and fact-checked against real numbers before publishing.</p>
-  </div>
-  <div class="pipeline-status">
-    <div>Last run: {{ last_run_at or "never" }}</div>
-    <div class="links"><a href="feed.json">JSON</a> &middot; <a href="feed.xml">RSS</a></div>
-    <button id="run-now-btn" class="run-now-btn" type="button">Run now</button>
-    <div id="run-now-status" class="run-now-status"></div>
-  </div>
-</div>
-
-<div class="catalogue-section">
-  <div class="kicker">Browse the catalogue &middot; by source agency</div>
-  <div class="facet-row" id="agency-facets">
-    {% for a in agencies %}
-    <div class="facet-btn" data-agency="{{ a.name }}">
-      <div class="name mono">{{ a.name }}</div>
-      <div class="count">{{ a.count }} report{{ 's' if a.count != 1 else '' }}</div>
+    <div class="kicker">Ireland Open Data Analyst</div>
+    <h1>Ireland’s open data,<br><em>explained.</em></h1>
+    <p>AI turns public datasets into short reports with charts. Each claim is checked against the numbers before publication.</p>
+    <div class="actions">
+      <a class="browse" href="#reports">Browse reports &nbsp; ↓</a>
+      <button id="run-now-btn" type="button">Run now</button>
     </div>
-    {% endfor %}
+    <div class="stamp">Last run: {{ last_run_at or "never" }}</div>
+    <div id="run-now-status" role="status"></div>
   </div>
+  <button class="face" type="button" aria-label="Hear another excuse from Gerry">
+    <img src="brand/gerry.webp" width="820" height="820" alt="Gerry, exasperated">
+    <span class="quote" aria-live="polite">It worked yesterday.</span>
+  </button>
+</section>
 
-  <div class="sort-row">
-    <span class="active" data-sort="newest">SORT: NEWEST</span>
-    <span data-sort="rigorous">MOST RIGOROUS</span>
-  </div>
-</div>
+<section id="reports" aria-label="Report archive">
+  <h2>Reports</h2>
+  <select id="agency-facets" aria-label="Filter by source agency">
+    <option value="">All agencies</option>
+    {% for a in agencies %}
+    <option value="{{ a.name }}">{{ a.name }} ({{ a.count }} report{{ 's' if a.count != 1 else '' }})</option>
+    {% endfor %}
+  </select>
+  <select id="order" aria-label="Sort reports">
+    <option value="newest">Newest first</option>
+    <option value="rigorous">Most rigorous</option>
+  </select>
+</section>
 
 <div class="archive-list" id="archive-list">
   {% for r in reports %}
@@ -65,41 +79,27 @@
   var list = document.getElementById('archive-list');
   var items = Array.prototype.slice.call(list.querySelectorAll('.archive-item'));
   var facets = document.getElementById('agency-facets');
-  var sortLabels = document.querySelectorAll('.sort-row span');
-  var activeAgency = null;
-
-  function applyFilterAndSort(sortKey) {
-    items.forEach(function (el) {
-      el.style.display = (!activeAgency || el.dataset.agency === activeAgency) ? '' : 'none';
-    });
-    var visible = items.filter(function (el) { return el.style.display !== 'none'; });
-    visible.sort(function (a, b) {
-      if (sortKey === 'rigorous') return (+b.dataset.score) - (+a.dataset.score);
+  var order = document.getElementById('order');
+  function refresh() {
+    items.sort(function (a, b) {
+      if (order.value === 'rigorous') return b.dataset.score - a.dataset.score;
       return b.dataset.published.localeCompare(a.dataset.published);
     });
-    visible.forEach(function (el) { list.appendChild(el); });
-  }
-
-  sortLabels.forEach(function (label) {
-    label.addEventListener('click', function () {
-      sortLabels.forEach(function (l) { l.classList.remove('active'); });
-      label.classList.add('active');
-      applyFilterAndSort(label.dataset.sort);
+    items.forEach(function (item) {
+      item.hidden = facets.value !== '' && item.dataset.agency !== facets.value;
+      list.appendChild(item);
     });
+  }
+  order.addEventListener('change', refresh);
+  facets.addEventListener('change', refresh);
+  refresh();
+
+  var lines = ['It worked yesterday.', 'Just one more feature.', 'It’s probably the cache.', 'I should go for a walk.'];
+  var line = 0;
+  document.querySelector('.face').addEventListener('click', function () {
+    line = (line + 1) % lines.length;
+    this.querySelector('.quote').textContent = lines[line];
   });
-
-  if (facets) {
-    facets.querySelectorAll('.facet-btn').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        activeAgency = (activeAgency === btn.dataset.agency) ? null : btn.dataset.agency;
-        facets.querySelectorAll('.facet-btn').forEach(function (b) {
-          b.style.background = (b.dataset.agency === activeAgency) ? 'var(--bg)' : '#fff';
-        });
-        var current = document.querySelector('.sort-row span.active');
-        applyFilterAndSort(current ? current.dataset.sort : 'newest');
-      });
-    });
-  }
 
   var runBtn = document.getElementById('run-now-btn');
   var runStatus = document.getElementById('run-now-status');

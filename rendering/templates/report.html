@@ -4,11 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ report.headline }} — {{ site_title }}</title>
-<style>{{ css }}</style>
+<link rel="icon" href="../brand/favicon.png">
+<style>
+@font-face { font-family: Inter; src: url("../brand/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+{{ css }}
+</style>
 </head>
 <body>
+<header class="mast"><a class="brand" href="https://provibed.org/">ProVibed<span>.</span></a>
+  <a href="../index.html">← All reports</a>
+</header>
 <div class="report-wrap">
-  <p class="meta"><a href="../index.html">&larr; {{ site_title }}</a></p>
+  <div class="kicker">Ireland Open Data Analyst</div>
   <h1>{{ report.dataset_title }}</h1>
   <p class="meta">
     <span class="badge">{{ report.publisher }}</span>
