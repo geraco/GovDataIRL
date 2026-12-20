@@ -4,9 +4,9 @@ from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
 from config import (CATALOGUE_SAMPLE_SIZE, CSV_SAMPLE_SIZE, INTERESTINGNESS_THRESHOLD,
-                    PUBLISHER_MAX_SHARE, RECENCY_EXCLUSION_DAYS)
+                    PUBLISHER_MAX_SHARE, RECENCY_EXCLUSION_DAYS, STALE_REPROBE_SIZE)
 from db.store import connect, upsert
-from discovery.probe import (CSV_FQ, JSON_STAT_FQ, probe_all, pull_candidate_packages,
+from discovery.probe import (CSV_FQ, JSON_STAT_FQ, _ckan_get, probe_all, pull_candidate_packages,
                              sample_catalogue_packages)
 from discovery.scoring import score
 
@@ -28,6 +28,8 @@ def refresh_candidate_pool():
             # Sampling is an addition to the pool: if CKAN paging fails, the rest still works.
             print(f"[discover] sampling '{fq}' failed, continuing without it: {type(e).__name__}: {e}")
 
+    packages += _stale_packages({p["id"] for p in packages}, STALE_REPROBE_SIZE)
+
     rows = probe_all(packages)
     now = datetime.now(timezone.utc).isoformat()
     with connect() as conn:
@@ -36,6 +38,27 @@ def refresh_candidate_pool():
             row["last_probed_at"] = now
             upsert(conn, "candidates", row)
     return rows
+
+
+def _stale_packages(exclude_ids: set[str], n: int) -> list[dict]:
+    """The n packages probed longest ago: a rolling refresh, so scores follow
+    both changes in the data and fixes to the probe (a bug fix would otherwise
+    leave every earlier score wrong until its package happened to be re-sampled)."""
+    with connect() as conn:
+        rows = conn.execute(
+            "SELECT package_id FROM candidates GROUP BY package_id ORDER BY MIN(last_probed_at) ASC"
+        ).fetchall()
+    out = []
+    for r in rows:
+        if len(out) >= n:
+            break
+        if r["package_id"] in exclude_ids:
+            continue
+        try:
+            out.append(_ckan_get("package_show", id=r["package_id"]))
+        except Exception:
+            continue   # package withdrawn or CKAN hiccup: its old row simply ages further
+    return out
 
 
 def _pick_publisher_balanced(pool: list[dict]) -> dict:

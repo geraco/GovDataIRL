@@ -22,6 +22,7 @@ RECENCY_EXCLUSION_DAYS = 30
 INTERESTINGNESS_THRESHOLD = 55
 CATALOGUE_SAMPLE_SIZE = 40   # new CSO json-stat packages probed per run (T015)
 CSV_SAMPLE_SIZE = 30         # new non-CSO CSV packages probed per run (T017)
+STALE_REPROBE_SIZE = 60      # oldest-probed packages re-scored per run (T018)
 PUBLISHER_MAX_SHARE = 0.5    # no single publisher gets more than this share of picks
 
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC")  # unset = notification skipped

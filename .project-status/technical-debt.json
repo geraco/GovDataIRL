@@ -78,6 +78,28 @@
         "connectors/arcgis.py",
         "connectors/generic_json.py"
       ]
+    },
+    {
+      "id": "TD-008",
+      "description": "profiling/profiler.py ID_LIKE_CAMEL_PATTERN runs on the lower-cased name, so ordinary words ending in 'id' (Total paid, Liquid, Avoid) are treated as identifier columns and never charted as measures.",
+      "severity": "LOW",
+      "status": "OPEN",
+      "targetPhaseId": "P7",
+      "suggestedResolution": "Match camelCase IDs on the original-case name (BikeID, StationId) instead of the lower-cased one, with tests for 'Total paid'.",
+      "relatedFiles": [
+        "profiling/profiler.py"
+      ]
+    },
+    {
+      "id": "TD-009",
+      "description": "Met Eireann publishes dozens of near-identical weather-station packages. After the catalogue widening they take about a third of simulated picks, so the site could drift toward 'weather station of the day'.",
+      "severity": "LOW",
+      "status": "OPEN",
+      "targetPhaseId": "P7",
+      "suggestedResolution": "Group packages by title stem or add a per-publisher recency penalty once real run history shows whether it happens.",
+      "relatedFiles": [
+        "discovery/discover.py"
+      ]
     }
   ]
 }

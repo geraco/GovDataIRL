@@ -18,7 +18,7 @@ meaningless. That column is named after the statistic.
 import httpx
 import pandas as pd
 
-from .base import Connector, NotNarrable, source_notes
+from .base import Connector, NotNarrable, source_notes, spread_sample
 
 MAX_BYTES = 15 * 1024 * 1024   # refuse payloads bigger than this before parsing
 MAX_CELLS = 250_000            # refuse cubes bigger than this before unpivoting
@@ -108,8 +108,6 @@ class PxStatConnector(Connector):
             df = df[df[stat_col] == stats[0]].drop(columns=[stat_col])
         df = df.rename(columns={"value": value_name})
 
-        if limit:
-            df = df.head(limit)
         if len(df) < 5:
             raise NotNarrable("too few non-null JSON-stat values to be narratable")
-        return df.reset_index(drop=True), source_notes(resource, package)
+        return spread_sample(df, limit).reset_index(drop=True), source_notes(resource, package)

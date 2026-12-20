@@ -1,5 +1,6 @@
 """Connector strategy interface. Every connector turns CKAN resource metadata
 into (dataframe, source_notes) or raises NotNarrable."""
+import numpy as np
 import pandas as pd
 
 
@@ -18,6 +19,17 @@ def source_notes(resource: dict, package: dict) -> dict:
         "last_updated": package.get("metadata_modified", ""),
         "publisher": (package.get("organization") or {}).get("title", "Unknown"),
     }
+
+
+def spread_sample(df: pd.DataFrame, limit: int | None) -> pd.DataFrame:
+    """At most `limit` rows spread evenly across the table.
+
+    The first rows of a long table are one slice of it: sorted by year, they are
+    all the first year, which makes a time series look like a single period."""
+    if not limit or len(df) <= limit:
+        return df
+    positions = np.linspace(0, len(df) - 1, limit).round().astype(int)
+    return df.iloc[positions]
 
 
 class Connector:

@@ -14,6 +14,7 @@ import pandas as pd
 
 from config import CKAN_BASE, CKAN_REQUEST_DELAY_SECONDS
 from connectors import NotNarrable, detect_shape, fetch as connector_fetch
+from profiling.profiler import MAX_FIELD_NAME_WORDS, _name_words
 
 
 PROBE_ROW_LIMIT = 200      # viability probe only needs enough rows to detect shape/dtypes
@@ -89,9 +90,20 @@ def probe_resource(resource: dict, package: dict) -> dict:
     return row
 
 
+_TIME_WORDS = {"date", "datetime", "timestamp", "year", "time", "period", "quarter", "month", "week"}
+
+
 def _has_temporal(df: pd.DataFrame) -> bool:
-    name_hits = any(k in c.lower() for c in df.columns for k in ("date", "year", "time", "period"))
-    return name_hits
+    # A time field needs a time-ish name AND more than one value: a table covering
+    # a single quarter has nothing to trend however its column is named.
+    # Whole words only, and only in short field names: "Persons aged 15 years and over"
+    # is a measure's description, not a year column.
+    for c in df.columns:
+        words = _name_words(str(c))
+        if len(words) <= MAX_FIELD_NAME_WORDS and df[c].nunique() > 1 \
+                and any(w.rstrip("s") in _TIME_WORDS for w in words):
+            return True
+    return False
 
 
 def _has_categorical(df: pd.DataFrame) -> bool:

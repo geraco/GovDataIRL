@@ -14,6 +14,7 @@ NON_MEASURE_NAME_MARKERS = (
     "year", "week", "date", "period", "month", "day",
     "easting", "northing", "lat", "lon", "latitude", "longitude", "geo",
 )
+SOLO_COORDINATE_NAMES = {"long", "lng"}   # only as a whole name: "Long-term unemployment" is a measure
 # Three separate id-shapes seen in real data.gov.ie resources: underscore/space
 # separated ("STATION ID", "object_id"), camelCase suffix ("BikeID", "StationId"),
 # and spelled out ("BikeIdentifier"). All three have hit real bugs — a column
@@ -37,9 +38,28 @@ def non_date_like_columns(columns: list[str]) -> list[str]:
     measured something). No fallback to the unfiltered list on purpose — a
     dataset with no real measure column should get no trend/ranking insight
     rather than a fabricated one built from an ID or coordinate."""
-    return [c for c in columns
-            if not any(k in c.lower() for k in NON_MEASURE_NAME_MARKERS)
-            and not _is_id_like(c)]
+    return [c for c in columns if not _is_calendar_or_geo_name(c) and not _is_id_like(c)]
+
+
+# Short names are field codes ("Year", "incident_date", "LATITUDE"); long ones are
+# descriptions ("Persons aged 15 years and over who participate in sport"), which
+# CSO tables use as the measure's name and which merely mention a calendar word.
+MAX_FIELD_NAME_WORDS = 4
+
+
+def _name_words(name: str) -> list[str]:
+    return re.findall(r"[a-z]+", re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", name).lower())
+
+
+def _is_calendar_or_geo_name(name: str) -> bool:
+    """Whole-word match, so 'Population' is not 'lat' and 'Holidays' is not 'day'.
+    Plurals count ('Years'); names of more than MAX_FIELD_NAME_WORDS words never do."""
+    words = _name_words(name)
+    if len(words) > MAX_FIELD_NAME_WORDS:
+        return False
+    if len(words) == 1 and words[0] in SOLO_COORDINATE_NAMES:
+        return True
+    return any(w in NON_MEASURE_NAME_MARKERS or w.rstrip("s") in NON_MEASURE_NAME_MARKERS for w in words)
 
 
 def _coerce_temporal(series: pd.Series) -> pd.Series | None:

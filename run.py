@@ -17,6 +17,7 @@ from profiling.profiler import data_period_label, profile_dataframe
 from publish.build_site import build_report
 from publish.notify import notify_published
 from rendering.charts import render_all
+from rendering.selector import select_charts
 
 
 def _log_run(resource_id, status, failure_reason=None, published_report_id=None):
@@ -29,6 +30,14 @@ def _log_run(resource_id, status, failure_reason=None, published_report_id=None)
             "failure_reason": failure_reason,
             "published_report_id": published_report_id,
         })
+
+
+def _require_chartable(insights: list[dict], df) -> None:
+    """A report with nothing to chart is prose over a table the reader can't see.
+    Insights and charts are deterministic, so check before spending credits;
+    the raise lands in _try_publish's handler and the run re-rolls (ADR-007)."""
+    if not select_charts(insights, df):
+        raise NotNarrable(f"no chartable insights ({len(insights)} insights found)")
 
 
 def _try_publish(candidate: dict) -> bool:
@@ -44,6 +53,7 @@ def _try_publish(candidate: dict) -> bool:
         df, source_notes = connector_fetch(resource, package)
         profile = profile_dataframe(df)
         insights = detect_insights(df, profile)
+        _require_chartable(insights, df)   # deterministic, free: decide before any Claude call
         metadata = {
             "title": candidate["title"], "publisher": candidate["publisher"],
             "licence": candidate["licence"], "description": candidate["package_notes"],

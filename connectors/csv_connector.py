@@ -21,7 +21,7 @@ from collections import Counter
 import httpx
 import pandas as pd
 
-from .base import Connector, NotNarrable, source_notes
+from .base import Connector, NotNarrable, source_notes, spread_sample
 
 MAX_BYTES = 15 * 1024 * 1024
 MIN_ROWS = 5
@@ -127,6 +127,4 @@ class CsvConnector(Connector):
             raise NotNarrable("fewer than 2 usable columns")
         if len(df) < MIN_ROWS:
             raise NotNarrable("too few rows to be narratable")
-        if limit:
-            df = df.head(limit)
-        return df.reset_index(drop=True), source_notes(resource, package)
+        return spread_sample(df, limit).reset_index(drop=True), source_notes(resource, package)

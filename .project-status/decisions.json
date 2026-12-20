@@ -92,6 +92,23 @@
       "relatedTasks": [
         "T017"
       ]
+    },
+    {
+      "id": "ADR-007",
+      "title": "Refuse to publish a report with nothing to chart, and decide that before spending credits",
+      "status": "ACCEPTED",
+      "decision": "_try_publish runs select_charts on the deterministic insights before run_pipeline and raises if there are none. Name filtering for non-measure columns uses whole words and applies only to names of four words or fewer.",
+      "context": "SPQ20 published with no charts because the insight engine returned nothing, yet both Claude calls ran and the report went live.",
+      "reason": "Insights and charts are deterministic, so the check costs nothing and the existing per-candidate failure path (T012) re-rolls. A report that is only prose does not meet the site's promise of a data story.",
+      "alternatives": [
+        "Check after the AI passes: not chosen, spends credits on a report that is then discarded",
+        "Remove the name filter: not chosen, it exists to stop YEAR, easting and ID columns being charted as measures",
+        "Exempt the CSO value column by a flag from the connector: not chosen, the same long descriptive names occur in CSV and datastore data"
+      ],
+      "relatedTasks": [
+        "T018",
+        "T012"
+      ]
     }
   ],
   "decisionsRequired": [
