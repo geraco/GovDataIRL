@@ -81,9 +81,10 @@ def profile_dataframe(df: pd.DataFrame) -> dict:
     for col in df.columns:
         series = df[col]
         null_pct = round(series.isna().mean() * 100, 2)
-        entry = {"dtype": str(series.dtype), "null_pct": null_pct, "cardinality": int(series.nunique())}
+        entry = {"dtype": str(series.dtype), "null_pct": null_pct, "cardinality": int(series.nunique()),
+                 "non_null_count": int(series.notna().sum())}
 
-        if pd.api.types.is_numeric_dtype(series):
+        if pd.api.types.is_numeric_dtype(series) and not pd.api.types.is_bool_dtype(series):
             numeric_cols.append(col)
             desc = series.describe()
             entry.update(
@@ -127,7 +128,15 @@ def profile_dataframe(df: pd.DataFrame) -> dict:
         profile["correlations"] = sorted(pairs, key=lambda p: -abs(p["correlation"]))
 
     value_candidates = non_date_like_columns(numeric_cols)
-    if temporal_col and value_candidates:
+    if df.attrs.get("head_truncated"):
+        # Only the first rows of a longer table arrived, so the time axis spans
+        # wherever the cut fell. A trend over it describes the cut, not the data.
+        profile["truncated"] = True
+        profile["truncation_note"] = (
+            f"These {len(df)} rows are the first rows of a longer table, not all of it "
+            "and not an even sample. Do not describe the period they span as the dataset's coverage."
+        )
+    elif temporal_col and value_candidates:
         profile["time_series"] = _resample(df, temporal_col, value_candidates[0])
 
     profile["sample"] = _json_safe(df.sample(min(SAMPLE_ROWS, len(df)), random_state=1)).to_dict(orient="records")
@@ -158,8 +167,15 @@ def _resample(df: pd.DataFrame, temporal_col: str, value_col: str) -> dict:
 def data_period_label(profile: dict) -> str | None:
     """The date range the *data itself* covers (from a detected temporal
     column), not when the dataset listing was last edited — those are often
-    very different (e.g. a 2014 water-quality snapshot re-published in 2025)."""
-    for info in profile["columns"].values():
+    very different (e.g. a 2014 water-quality snapshot re-published in 2025).
+    An admin edit stamp ("last_updated") is not coverage either: it labelled
+    2022-2025 bathing classifications "Data covers 2026". Nor is the span of a
+    table cut off after its first rows."""
+    if profile.get("truncated"):
+        return None
+    for col, info in profile["columns"].items():
+        if any(m in col.lower() for m in ADMIN_TIMESTAMP_MARKERS):
+            continue
         date_range = info.get("date_range")
         if date_range:
             start, end = date_range

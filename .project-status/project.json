@@ -4,10 +4,10 @@
   "description": "Discovers a live API-backed dataset on data.gov.ie, profiles it deterministically, detects insights, runs a two-pass AI narrative and fact-check, and publishes a static report to GitHub Pages.",
   "specificationSource": "IRELAND_DATA_ANALYST_SPEC.md",
   "repositoryUrl": "https://github.com/geraco/GovDataIRL",
-  "currentTaskId": null,
+  "currentTaskId": "T014",
   "currentPhaseId": "P7",
   "createdAt": "2026-08-10T09:32:25Z",
-  "updatedAt": "2026-10-03T15:04:26Z",
+  "updatedAt": "2026-12-21T00:38:21Z",
   "tags": [
     "open-data",
     "python",

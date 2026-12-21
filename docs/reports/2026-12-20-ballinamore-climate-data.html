@@ -111,6 +111,10 @@ details.chart-data th, details.chart-data td { text-align: left; padding: 0.25em
   border-left: 3px solid var(--accent); padding: 0.6em 1em;
   background: color-mix(in srgb, var(--accent) 6%, transparent); margin: 2rem 0; font-size: 0.95rem;
 }
+.correction {
+  border: 1px solid var(--rule); border-left: 3px solid var(--fg); padding: 0.6em 1em;
+  margin: 1rem 0 1.5rem; font-size: 0.9rem;
+}
 details.source-method { margin-top: 2rem; font-size: 0.9rem; color: var(--muted); }
 details.source-method summary { cursor: pointer; color: var(--fg); font-weight: 600; }
 hr { border: none; border-top: 1px solid var(--rule); margin: 2.5rem 0; }
@@ -152,6 +156,10 @@ details.chart-data { overflow-x: auto; }
   <p class="headline">At Ballinamore, wetter months were mostly made wetter by more rainy days, not just heavier downpours: monthly rainfall tracks the count of wet days very closely.</p>
 
   
+  <div class="correction"><strong>Correction:</strong> This report was corrected on 21 December 2026. An earlier version gave 515 as the number of greatest-one-day-fall values; it is 513. The corrections were made and checked by hand against the source data, not by the automated pipeline.</div>
+  
+
+  
   <div class="why-it-matters">
     <div class="kicker">Why this matters</div>
     <p>Ballinamore, Co. Leitrim, sits in the wet northwest, where long spells of persistent rain matter as much as intense downpours. That distinction affects how long fields stay waterlogged, how farmers can graze or cut silage, and how often local rivers and drains get time to recover. The station is now closed, so this record is historical.</p>
@@ -169,7 +177,7 @@ details.chart-data { overflow-x: auto; }
     
     <li>A typical month had a median of 21 rainy days and 16 wet days, which shows how persistently wet this part of Co. Leitrim was.</li>
     
-    <li>The greatest one-day fall measure has 21 of 515 values (4.1%) flagged as unusually high, with a maximum of 79.3 against a median of 18.4. Rainfall totals link to it more weakly (0.612).</li>
+    <li>The greatest one-day fall measure has 21 of 513 values (4.1%) flagged as unusually high, with a maximum of 79.3 against a median of 18.4. Rainfall totals link to it more weakly (0.612).</li>
     
   </ul>
 
@@ -203,8 +211,8 @@ container.append(plot);
   
   
 <figure class="chart-block">
-  <figcaption class="chart-title">21 of 515 Gdf values (4.1%) are statistical outliers (outside 1.5× IQR).</figcaption>
-  <div id="chart-1" class="obs-plot-container" role="img" aria-label="21 of 515 Gdf values (4.1%) are statistical outliers (outside 1.5× IQR)."></div>
+  <figcaption class="chart-title">21 of 513 Gdf values (4.1%) are statistical outliers (outside 1.5× IQR).</figcaption>
+  <div id="chart-1" class="obs-plot-container" role="img" aria-label="21 of 513 Gdf values (4.1%) are statistical outliers (outside 1.5× IQR)."></div>
   <details class="chart-data"><summary>View underlying data</summary><table><thead><tr><th>Statistic</th><th>Value</th></tr></thead><tbody><tr><td>min</td><td class='tabular-nums'>1.0</td></tr><tr><td>median</td><td class='tabular-nums'>18.4</td></tr><tr><td>max</td><td class='tabular-nums'>79.3</td></tr><tr><td>count</td><td class='tabular-nums'>513</td></tr></tbody></table></details>
 </figure>
 <script type="module">

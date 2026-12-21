@@ -9,8 +9,24 @@ world, not claims about the dataset, and must read as attributed reporting/
 commentary rather than verified statistics — the prompt below enforces that
 distinction explicitly.
 """
+import re
+
 from config import ANALYST_MODEL, ANTHROPIC_API_KEY
 from .client import _get_client
+
+# The note is printed as the site's own words. Two published reports opened with
+# the model describing its search instead ("The search results did not reveal...",
+# "I didn't run a search, so..."). A note that talks about the search, or in the
+# first person, is dropped and the report publishes without the section.
+_PROCESS_TALK = re.compile(
+    r"\b(search(es|ed|ing)?|search results|my research|I|I'm|I've|I'll|I'd|me|my)\b"
+    r"|\b(found|find|couldn't find|could not find)\b.{0,40}\b(coverage|news|results|articles)\b",
+    re.IGNORECASE,
+)
+
+
+def is_publishable_note(text: str) -> bool:
+    return bool(text) and not _PROCESS_TALK.search(text)
 
 SYSTEM_PROMPT = """You are researching real-world context for a short Irish data-journalism
 piece. You will be given the piece's headline finding and dataset topic.
@@ -26,7 +42,9 @@ reference what was reported (e.g. "this follows..."). If nothing you find is
 genuinely and specifically relevant, do not force a connection — instead
 write 1-2 sentences on the topic's general real-world relevance based on
 what the dataset itself covers, and do not claim to have found related
-coverage.
+coverage. Never mention searching, your research or what you did or did not
+find, and never write in the first person: the note is printed as the
+site's own words.
 
 Critical rule: anything you state that comes from a web search is your
 research, not a verified statistic from the dataset — do not present it with
@@ -64,7 +82,9 @@ def research_context(metadata: dict, narrative: dict) -> dict | None:
         return None
 
     text = "".join(b.text for b in resp.content if b.type == "text").strip()
-    if not text:
+    if not is_publishable_note(text):
+        if text:
+            print(f"[context] dropped a note that describes the search, not the topic: {text[:120]!r}")
         return None
 
     sources = []

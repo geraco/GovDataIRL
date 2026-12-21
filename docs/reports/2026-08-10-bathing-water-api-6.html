@@ -111,6 +111,10 @@ details.chart-data th, details.chart-data td { text-align: left; padding: 0.25em
   border-left: 3px solid var(--accent); padding: 0.6em 1em;
   background: color-mix(in srgb, var(--accent) 6%, transparent); margin: 2rem 0; font-size: 0.95rem;
 }
+.correction {
+  border: 1px solid var(--rule); border-left: 3px solid var(--fg); padding: 0.6em 1em;
+  margin: 1rem 0 1.5rem; font-size: 0.9rem;
+}
 details.source-method { margin-top: 2rem; font-size: 0.9rem; color: var(--muted); }
 details.source-method summary { cursor: pointer; color: var(--fg); font-weight: 600; }
 hr { border: none; border-top: 1px solid var(--rule); margin: 2.5rem 0; }
@@ -145,11 +149,15 @@ details.chart-data { overflow-x: auto; }
   <p class="meta">
     <span class="badge">Dublinked.ie</span>
     <span class="badge">cc-by</span>
-    <span class="badge data-period">Data covers 2026</span>
+    <span class="badge data-period">Data covers 2022–2025</span>
     &middot; dataset listing last updated 2025-04-16T09:10:59.386994
   </p>
 
-  <p class="headline">86% of Irish bathing sites achieved excellent water quality in 2025, with Mayo accounting for 28% of all monitored beaches</p>
+  <p class="headline">79% of Ireland's classified bathing waters were rated Excellent in 2025, and Donegal has the most sites</p>
+
+  
+  <div class="correction"><strong>Correction:</strong> This report was corrected on 21 December 2026. An earlier version was built from only the first 50 of the API's 243 locations, because the pipeline read one page of results. It said 86% of Irish bathing sites were Excellent and that Mayo held 28% of sites. Across all classified bathing waters the 2025 figure is 79%, and Donegal, not Mayo, has the most. The headline, findings, charts and caveat were rewritten. The corrections were made and checked by hand against the source data, not by the automated pipeline.</div>
+  
 
   
   <div class="why-it-matters">
@@ -163,29 +171,29 @@ details.chart-data { overflow-x: auto; }
 
   <ul class="observations">
     
-    <li>86% of monitored bathing sites (43 of 50) achieved the highest 'Excellent Quality' classification in 2025, down from 92% the previous year</li>
+    <li>120 of the 152 bathing waters assessed for 2025 (79%) were rated Excellent, 23 Good, 7 Sufficient and 1 Poor, with 1 not classified</li>
     
-    <li>Water quality has been consistently strong over the past four years, with 'Excellent Quality' classifications ranging from 90% in 2022 and 2023 to 92% in 2024</li>
+    <li>In 2024, 122 of the 150 bathing waters assessed (81%) were rated Excellent</li>
     
-    <li>Mayo dominates the dataset with 28% of all monitored sites (14 of 50), followed by Galway with 13 sites, suggesting these western counties have particularly extensive coastal and lake bathing areas</li>
+    <li>Donegal has the most identified bathing waters (21), followed by Dublin (19), Galway (18), and Kerry and Mayo (16 each)</li>
     
-    <li>46 of the 50 sites (92%) are identified as having short-term pollution risk, indicating most beaches require active management despite their generally excellent long-term water quality ratings</li>
+    <li>143 of the 153 identified bathing waters with an answer (93%) are flagged as at risk of short-term pollution</li>
     
-    <li>68% of sites (34 of 50) have achieved Blue Flag status, while less than a fifth (9 of 50) have Green Coast accreditation, showing strong amenity provision alongside environmental quality</li>
+    <li>84 of the 154 identified bathing waters (55%) hold Blue Flag status and 30 (19%) Green Coast status</li>
     
   </ul>
 
   
   
 <figure class="chart-block">
-  <figcaption class="chart-title">'Excellent Quality' accounts for 92% of all Year1 Annual Water Quality Classification values (46 of 50).</figcaption>
-  <div id="chart-0" class="obs-plot-container" role="img" aria-label="'Excellent Quality' accounts for 92% of all Year1 Annual Water Quality Classification values (46 of 50)."></div>
-  <details class="chart-data"><summary>View underlying data</summary><table><thead><tr><th>Category</th><th>Value</th></tr></thead><tbody><tr><td>Excellent Quality</td><td class='tabular-nums'>46</td></tr><tr><td>Good Quality</td><td class='tabular-nums'>2</td></tr><tr><td>Sufficient Quality</td><td class='tabular-nums'>1</td></tr><tr><td>Not classified</td><td class='tabular-nums'>1</td></tr></tbody></table></details>
+  <figcaption class="chart-title">'Excellent Quality' accounts for 79% of 2025 classifications (120 of 152 bathing waters assessed).</figcaption>
+  <div id="chart-0" class="obs-plot-container" role="img" aria-label="'Excellent Quality' accounts for 79% of 2025 classifications (120 of 152 bathing waters assessed)."></div>
+  <details class="chart-data"><summary>View underlying data</summary><table><thead><tr><th>Category</th><th>Value</th></tr></thead><tbody><tr><td>Excellent Quality</td><td class='tabular-nums'>120</td></tr><tr><td>Good Quality</td><td class='tabular-nums'>23</td></tr><tr><td>Sufficient Quality</td><td class='tabular-nums'>7</td></tr><tr><td>Poor Quality</td><td class='tabular-nums'>1</td></tr><tr><td>Not classified</td><td class='tabular-nums'>1</td></tr></tbody></table></details>
 </figure>
 <script type="module">
 import * as Plot from "https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6/+esm";
 
-const data = [{"label": "Excellent Quality", "value": 46}, {"label": "Good Quality", "value": 2}, {"label": "Sufficient Quality", "value": 1}, {"label": "Not classified", "value": 1}];
+const data = [{"label": "Excellent Quality", "value": 120}, {"label": "Good Quality", "value": 23}, {"label": "Sufficient Quality", "value": 7}, {"label": "Poor Quality", "value": 1}, {"label": "Not classified", "value": 1}];
 const container = document.getElementById("chart-0");
 const width = Math.min(820, container.clientWidth || 680);
 const plot = Plot.plot({
@@ -205,14 +213,14 @@ container.append(plot);
   
   
 <figure class="chart-block">
-  <figcaption class="chart-title">'Excellent Quality' accounts for 90% of all Year2 Annual Water Quality Classification values (45 of 50).</figcaption>
-  <div id="chart-1" class="obs-plot-container" role="img" aria-label="'Excellent Quality' accounts for 90% of all Year2 Annual Water Quality Classification values (45 of 50)."></div>
-  <details class="chart-data"><summary>View underlying data</summary><table><thead><tr><th>Category</th><th>Value</th></tr></thead><tbody><tr><td>Excellent Quality</td><td class='tabular-nums'>45</td></tr><tr><td>Good Quality</td><td class='tabular-nums'>4</td></tr><tr><td>Poor Quality</td><td class='tabular-nums'>1</td></tr></tbody></table></details>
+  <figcaption class="chart-title">'Excellent Quality' accounts for 81% of 2024 classifications (122 of 150 bathing waters assessed).</figcaption>
+  <div id="chart-1" class="obs-plot-container" role="img" aria-label="'Excellent Quality' accounts for 81% of 2024 classifications (122 of 150 bathing waters assessed)."></div>
+  <details class="chart-data"><summary>View underlying data</summary><table><thead><tr><th>Category</th><th>Value</th></tr></thead><tbody><tr><td>Excellent Quality</td><td class='tabular-nums'>122</td></tr><tr><td>Good Quality</td><td class='tabular-nums'>18</td></tr><tr><td>Sufficient Quality</td><td class='tabular-nums'>4</td></tr><tr><td>Poor Quality</td><td class='tabular-nums'>2</td></tr><tr><td>Not classified</td><td class='tabular-nums'>4</td></tr></tbody></table></details>
 </figure>
 <script type="module">
 import * as Plot from "https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6/+esm";
 
-const data = [{"label": "Excellent Quality", "value": 45}, {"label": "Good Quality", "value": 4}, {"label": "Poor Quality", "value": 1}];
+const data = [{"label": "Excellent Quality", "value": 122}, {"label": "Good Quality", "value": 18}, {"label": "Sufficient Quality", "value": 4}, {"label": "Poor Quality", "value": 2}, {"label": "Not classified", "value": 4}];
 const container = document.getElementById("chart-1");
 const width = Math.min(820, container.clientWidth || 680);
 const plot = Plot.plot({
@@ -230,35 +238,8 @@ container.append(plot);
 </script>
 
   
-  
-<figure class="chart-block">
-  <figcaption class="chart-title">'Excellent Quality' accounts for 90% of all Year3 Annual Water Quality Classification values (45 of 50).</figcaption>
-  <div id="chart-2" class="obs-plot-container" role="img" aria-label="'Excellent Quality' accounts for 90% of all Year3 Annual Water Quality Classification values (45 of 50)."></div>
-  <details class="chart-data"><summary>View underlying data</summary><table><thead><tr><th>Category</th><th>Value</th></tr></thead><tbody><tr><td>Excellent Quality</td><td class='tabular-nums'>45</td></tr><tr><td>Good Quality</td><td class='tabular-nums'>4</td></tr><tr><td>Poor Quality</td><td class='tabular-nums'>1</td></tr></tbody></table></details>
-</figure>
-<script type="module">
-import * as Plot from "https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6/+esm";
 
-const data = [{"label": "Excellent Quality", "value": 45}, {"label": "Good Quality", "value": 4}, {"label": "Poor Quality", "value": 1}];
-const container = document.getElementById("chart-2");
-const width = Math.min(820, container.clientWidth || 680);
-const plot = Plot.plot({
-  width, height: Math.max(120, data.length * 34), marginLeft: 200,
-  x: {label: "value", grid: true}, y: {label: null},
-  marks: [
-    Plot.ruleY(data, {y: "label", x1: 0, x2: "value", stroke: "#E4E2DA", strokeWidth: 2}),
-    Plot.dot(data, {y: "label", x: "value", r: 5, fill: "#8B3A2E"}),
-    Plot.text(data, {y: "label", x: "value", text: d => d.value.toLocaleString(), dx: 22, textAnchor: "start", fill: "#1A1A18"}),
-    Plot.tip(data, Plot.pointer({y: "label", x: "value", title: d => `${d.label}: ${d.value}`})),
-  ],
-});
-container.append(plot);
-
-</script>
-
-  
-
-  <div class="caveat"><strong>A caveat worth knowing:</strong> This dataset represents only 50 identified bathing locations and excludes any sites that may have been monitored but did not meet the criteria for inclusion, so it cannot tell us about overall national bathing water coverage or sites that may have been removed from monitoring</div>
+  <div class="caveat"><strong>A caveat worth knowing:</strong> Figures cover all 243 locations in the EPA's bathing water API as checked on 21 December 2026. Only the 154 'identified' bathing waters are classified; the other 89 locations carry no rating.</div>
 
   <details class="source-method">
     <summary>Source &amp; method</summary>
