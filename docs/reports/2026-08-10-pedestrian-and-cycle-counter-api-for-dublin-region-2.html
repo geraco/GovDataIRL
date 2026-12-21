@@ -111,6 +111,10 @@ details.chart-data th, details.chart-data td { text-align: left; padding: 0.25em
   border-left: 3px solid var(--accent); padding: 0.6em 1em;
   background: color-mix(in srgb, var(--accent) 6%, transparent); margin: 2rem 0; font-size: 0.95rem;
 }
+.correction {
+  border: 1px solid var(--rule); border-left: 3px solid var(--fg); padding: 0.6em 1em;
+  margin: 1rem 0 1.5rem; font-size: 0.9rem;
+}
 details.source-method { margin-top: 2rem; font-size: 0.9rem; color: var(--muted); }
 details.source-method summary { cursor: pointer; color: var(--fg); font-weight: 600; }
 hr { border: none; border-top: 1px solid var(--rule); margin: 2.5rem 0; }
@@ -149,7 +153,11 @@ details.chart-data { overflow-x: auto; }
     &middot; dataset listing last updated 2025-06-19T18:31:50.405425
   </p>
 
-  <p class="headline">Pedestrians dominate Dublin's sensor network, but location data quality issues affect more than one in five counters</p>
+  <p class="headline">Pedestrian-only counters make up more than half of Dublin's classified sensors, but a third of records lack details</p>
+
+  
+  <div class="correction"><strong>Correction:</strong> This report was corrected on 21 December 2026. An earlier version gave shares out of all 131 records, including the 45 with no details, and read longitude outliers as a sign of problems affecting one in five counters. In fact at least one record has its latitude and longitude swapped (a longitude of 53.344). The findings and chart title were corrected and the outlier chart was removed. The corrections were made and checked by hand against the source data, not by the automated pipeline.</div>
+  
 
   
   <div class="why-it-matters">
@@ -163,9 +171,9 @@ details.chart-data { overflow-x: auto; }
 
   <ul class="observations">
     
-    <li>Pedestrian-only counters account for 36% of all sensors (47 of 131), compared to just 20 dedicated cycle counters and 19 combined pedestrian-cycle sensors</li>
+    <li>Of the 86 counters with a user type, 47 (55%) count pedestrians only, 20 (23%) cyclists only and 19 (22%) both</li>
     
-    <li>21.4% of longitude values (28 of 131 counters) fall outside normal statistical bounds, suggesting data quality problems with location recording</li>
+    <li>At least one counter has its latitude and longitude swapped: a recorded longitude of 53.344 is a latitude</li>
     
     <li>Setup dates show installation surges in specific months: 11 counters were installed on the same date in February 2019, and 9 more on the same date in August 2020, indicating coordinated rollout phases</li>
     
@@ -176,8 +184,8 @@ details.chart-data { overflow-x: auto; }
   
   
 <figure class="chart-block">
-  <figcaption class="chart-title">'Pedestrians' accounts for 36% of all User Type values (47 of 131).</figcaption>
-  <div id="chart-0" class="obs-plot-container" role="img" aria-label="'Pedestrians' accounts for 36% of all User Type values (47 of 131)."></div>
+  <figcaption class="chart-title">'Pedestrians' accounts for 55% of counters with a user type (47 of 86).</figcaption>
+  <div id="chart-0" class="obs-plot-container" role="img" aria-label="'Pedestrians' accounts for 55% of counters with a user type (47 of 86)."></div>
   <details class="chart-data"><summary>View underlying data</summary><table><thead><tr><th>Category</th><th>Value</th></tr></thead><tbody><tr><td>Pedestrians</td><td class='tabular-nums'>47</td></tr><tr><td>Cyclists</td><td class='tabular-nums'>20</td></tr><tr><td>Pedestrians/Cyclists</td><td class='tabular-nums'>19</td></tr></tbody></table></details>
 </figure>
 <script type="module">
@@ -201,33 +209,8 @@ container.append(plot);
 </script>
 
   
-  
-<figure class="chart-block">
-  <figcaption class="chart-title">28 of 131 Longitude values (21.4%) are statistical outliers (outside 1.5× IQR).</figcaption>
-  <div id="chart-1" class="obs-plot-container" role="img" aria-label="28 of 131 Longitude values (21.4%) are statistical outliers (outside 1.5× IQR)."></div>
-  <details class="chart-data"><summary>View underlying data</summary><table><thead><tr><th>Statistic</th><th>Value</th></tr></thead><tbody><tr><td>min</td><td class='tabular-nums'>-6.422</td></tr><tr><td>median</td><td class='tabular-nums'>-6.259</td></tr><tr><td>max</td><td class='tabular-nums'>53.344</td></tr><tr><td>count</td><td class='tabular-nums'>86</td></tr></tbody></table></details>
-</figure>
-<script type="module">
-import * as Plot from "https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6/+esm";
 
-const data = [-6.25988, -6.2601, -6.24562, -6.24451, -6.2688, -6.349436, -6.24548, -6.237057412, -6.17032, -6.19107, -6.124308, -6.25922, -6.25924, 53.34441, -6.25888, -6.4123, -6.42233, -6.41477, -6.4103, -6.40953, -6.41056, -6.25887, -6.26152, -6.258337, -6.258023149, -6.25805, -6.34392, -6.34773, -6.35646, -6.25743, -6.25846, -6.12886, -6.16074, -6.14258, -6.12319, -6.26058, -6.25932, -6.25996, -6.25469, -6.23794, -6.23898, -6.277641331, -6.25362, -6.25467, -6.2701778, -6.24098, -6.2701778, -6.26286, -6.26333, -6.2632704, -6.26685, -6.243014, -6.21278, -6.213873918, -6.24418, -6.24418, -6.24127, -6.24112, -6.24099, -6.2414, -6.26178, -6.25969, -6.26004, -6.25911, -6.27208, -6.27247, -6.136892622, -6.26448, -6.26425, -6.2644, -6.2644, -6.19551, -6.19563, -6.19503, -6.395453225, -6.395446866, -6.2554, -6.253992, -6.258959911, -6.25933, -6.25918, -6.25927465, -6.13298, -6.13245, -6.13295, -6.13245599];
-const container = document.getElementById("chart-1");
-const width = Math.min(820, container.clientWidth || 680);
-const plot = Plot.plot({
-  width, height: 320, marginLeft: 56,
-  x: {label: "Longitude"}, y: {label: "count", grid: true},
-  marks: [
-    Plot.rectY(data, Plot.binX({y: "count"}, {x: d => d, fill: "#8B3A2E", fillOpacity: 0.85})),
-    Plot.ruleY([0]),
-  ],
-});
-container.append(plot);
-
-</script>
-
-  
-
-  <div class="caveat"><strong>A caveat worth knowing:</strong> The publisher acknowledges existing data quality issues with some sensors (specifically naming Baggot Street Upper/Mespil Road/Bank), and the high proportion of statistical outliers in longitude values suggests broader location accuracy problems that may affect mapping or spatial analysis</div>
+  <div class="caveat"><strong>A caveat worth knowing:</strong> The publisher acknowledges existing data quality issues with some sensors (specifically naming Baggot Street Upper/Mespil Road/Bank), and swapped coordinates mean the locations need checking before any mapping.</div>
 
   <details class="source-method">
     <summary>Source &amp; method</summary>

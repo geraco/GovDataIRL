@@ -238,3 +238,26 @@ def test_true_false_columns_do_not_crash_the_profiler():
     df = pd.DataFrame({"IsEBike": [True, False] * 10, "Battery": range(20)})
     profile = profile_dataframe(df)
     assert profile["columns"]["IsEBike"]["detected_type"] == "categorical"
+
+
+# --- the one-off corrections (scripts/correct_reports_2026_12_21.py) ----------
+
+def test_corrections_apply_to_every_listed_report_and_remove_the_errors():
+    import json
+    sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
+    from correct_reports_2026_12_21 import CORRECTIONS, corrected
+    from db.store import connect
+
+    with connect() as conn:
+        for slug, fix in CORRECTIONS.items():
+            row = conn.execute("SELECT narrative_json FROM reports WHERE slug = ?", (slug,)).fetchone()
+            assert row is not None, slug
+            result = corrected(json.loads(row["narrative_json"]), fix)
+            # The correction note quotes the old error on purpose, so check everything else.
+            published = {k: v for k, v in result["narrative"].items() if k != "correction"}
+            text = json.dumps({"n": published, "c": result["chart_specs"]})
+            assert result["narrative"]["correction"].startswith("This report was corrected on")
+            for wrong in ("ahead of runner-up", "27% ahead", "27% more", "23% decline", "Mayo dominates",
+                          "search results", "I didn't run a search", "of 515 values"):
+                assert wrong not in text, (slug, wrong)
+            assert is_publishable_note(result["narrative"].get("why_it_matters") or "ok"), slug

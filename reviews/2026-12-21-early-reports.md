@@ -1,6 +1,6 @@
 # Review of the 14 published reports (T014, DR-001)
 
-Reviewed 2026-12-21 by Claude at gerry's request (DR-001: "Review the published reports"). Waiting on gerry's sign-off.
+Reviewed 2026-12-21 by Claude at gerry's request (DR-001: "Review the published reports"). gerry then asked for the reports and the bugs behind them to be fixed: see "What was done" at the end. Waiting on gerry's sign-off.
 
 ## Verdict
 
@@ -12,7 +12,7 @@ The fact-check pass (Pass C) did its job: it checks each claim against the compu
 
 - I read every report in `docs/reports/`.
 - For Dublin Bikes and both Moby files, I downloaded the source CSV and re-ran `profiling/profiler.py` on the same 20,000 rows. No AI calls.
-- The EPA bathing water API refused requests from the review workspace (HTTP 403), so the bathing finding is inferred, not confirmed.
+- The EPA bathing water API refused requests from the review workspace (HTTP 403). It was then read through a browser on gerry's computer: the API declares `count: 243` and serves 50 per page with a `_links.next` link, so the reports used page 1 only. Confirmed.
 - The pedestrian counter file returned HTTP 500, so that finding rests on the report's own published statistics.
 
 ## Serious: the headline is wrong
@@ -28,10 +28,11 @@ The claim is "Network shrank 23% in one month, Jan to Feb 2018". This is false.
 
 ### Bathing water (2026-08-10, 2026-10-19)
 
-The claims are "86% of Irish bathing sites" and "Mayo is 28% of sites". These are very likely wrong.
+The claims are "86% of Irish bathing sites" and "Mayo is 28% of sites". These are wrong.
 
 - The dataset has exactly 50 sites. Ireland has about 150 identified bathing waters (see [EPA 2025 report](https://www.epa.ie/publications/monitoring--assessment/freshwater--marine/bathing-water-quality-in-ireland-in-2025.php)).
-- `connectors/generic_json.py` never follows pagination, so 50 is very likely the API's first page. If so, the Mayo share comes from the API's ordering, not from geography.
+- `connectors/generic_json.py` never followed pagination, and the API has 243 records, 50 per page. The Mayo share came from the API's ordering: the first page holds 14 Mayo sites, but across all 154 identified bathing waters Donegal has the most (21) and Mayo has 16.
+- Across all 152 bathing waters assessed for 2025, 120 (79%) were Excellent, not 86%.
 - The charts show three years of classifications but never say which years they are ("Year1", "Year2", "Year3"). The "Data covers 2026" badge doesn't match classifications that the text dates to 2022 to 2025.
 
 ### Moby Bikes (2026-08-10, 2026-10-18)
@@ -91,3 +92,19 @@ At `profiling/insights.py:160`, the gap is divided by the leader, not the runner
    - flag when the row cap truncates a file, and don't build time-series insights from a truncated window;
    - stop "Why this matters" text that talks about the AI's own search.
 3. Sign off this review to close T014.
+
+## What was done (2026-12-21)
+
+**Code (T021).** Each bug behind these errors was fixed and covered by tests in `tests/test_report_review_fixes.py`:
+
+- The "% ahead" formula now gives the lead relative to the runner-up.
+- Outlier insights are skipped for coordinate, ID and calendar columns, and shares use the column's non-null count.
+- The generic JSON connector follows next-page links. It refuses a dataset when it can fetch only part of the declared total.
+- A datastore table cut off at the row cap is flagged. It gets no time series and no data-period label, and its CSV file is read instead where there is one.
+- The data-period badge ignores admin timestamps.
+- A "Why this matters" note that talks about the search, or in the first person, is dropped.
+- Boolean columns no longer crash the profiler.
+
+**Reports (T014).** `scripts/correct_reports_2026_12_21.py` rewrites the stored narrative of 13 reports and re-renders their pages, the archive and the feeds. It makes no AI calls. Each corrected page carries a visible correction note that says what was wrong. The original narrative is kept in the database under `original_narrative`. The script is idempotent, so it can be re-run on a newer `main`.
+
+Cork (Douglas) rainfall needed no change.

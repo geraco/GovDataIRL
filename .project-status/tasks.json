@@ -345,13 +345,19 @@
           "met": false
         }
       ],
-      "dependsOn": [],
+      "dependsOn": [
+        "T021"
+      ],
       "relatedFiles": [
-        "reviews/2026-12-21-early-reports.md"
+        "reviews/2026-12-21-early-reports.md",
+        "scripts/correct_reports_2026_12_21.py",
+        "scripts/rerender_report.py",
+        "rendering/templates/report.html",
+        "docs/reports/"
       ],
       "requirementIds": [],
       "createdAt": "2026-08-10T09:32:25Z",
-      "notes": "DR-001 answered 2026-12-21: gerry chose to review the published reports. Claude reviewed all 14 against source data (reviews/2026-12-21-early-reports.md): 7 reports have false or misleading headlines (Dublin Bikes x2, bathing water x2, Moby x2, pedestrian counters 2026-10-18), every ranking chart misstates the '% ahead' gap, and two reports publish the AI's working notes. AC1 is not met until gerry signs off the review and decides what happens to the flawed reports."
+      "notes": "DR-001 answered 2026-12-21: gerry chose to review the published reports. Claude reviewed all 14 against source data (reviews/2026-12-21-early-reports.md): 7 reports have false or misleading headlines (Dublin Bikes x2, bathing water x2, Moby x2, pedestrian counters 2026-10-18), every ranking chart misstates the '% ahead' gap, and two reports publish the AI's working notes. AC1 is not met until gerry signs off the review and decides what happens to the flawed reports. 2026-12-21: gerry asked for the reports and the bugs behind them to be fixed. Bugs fixed under T021. 13 reports corrected by scripts/correct_reports_2026_12_21.py with a visible correction note each; Cork needed no change. Bathing pagination confirmed via the EPA API (243 records, 50 per page)."
     },
     {
       "id": "T015",
