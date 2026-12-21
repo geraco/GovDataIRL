@@ -26,6 +26,7 @@ STALE_REPROBE_SIZE = 60      # oldest-probed packages re-scored per run (T018)
 PUBLISHER_MAX_SHARE = 0.5    # no single publisher gets more than this share of picks
 
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC")  # unset = notification skipped
+SITE_URL = os.environ.get("SITE_URL", "https://geraco.github.io/GovDataIRL/")  # public root of docs/
 
 SITE_TITLE = "Ireland Open Data Analyst"
 ACCENT_COLOUR = "#8B3A2E"  # burnt red — matches the Claude-Design mockup
