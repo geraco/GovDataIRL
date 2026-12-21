@@ -188,7 +188,9 @@ def _lead_phrase(leader: float, runner_up: float) -> str:
     """How far the leader is ahead, measured against the runner-up:
     2,373,415 vs 1,734,314 is "37% more than", not the 27% the runner-up
     falls short by. Past double, a multiple reads better than a percentage."""
-    if runner_up <= 0:
+    if runner_up < 0:
+        return f"{round(leader - runner_up, 1)} more than the"
+    if runner_up == 0:
         return "with nothing recorded for the"
     ratio = leader / runner_up
     if ratio >= 2:

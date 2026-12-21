@@ -65,13 +65,16 @@ def _fetch_json(url: str):
         raise NotNarrable(f"generic json fetch failed: {e}")
 
 
-def fetch_all_records(url: str, row_cap: int = ROW_CAP) -> list[dict]:
+def fetch_all_records(url: str, row_cap: int = ROW_CAP) -> tuple[list[dict], bool]:
     """Every record across all pages, up to row_cap.
 
     The EPA bathing water API returns 50 of 243 sites on its first page; reading
     only that page published "86% of Irish bathing sites" from a fifth of them.
     If the API declares more records than can be fetched, refuse the dataset
-    rather than narrate a fragment."""
+    rather than narrate a fragment.
+
+    Returns (records, more): more is True when the source holds records past
+    those returned, because the cap stopped the paging."""
     payload = _fetch_json(url)
     records = _find_record_list(payload)
     if not records:
@@ -93,17 +96,18 @@ def fetch_all_records(url: str, row_cap: int = ROW_CAP) -> list[dict]:
 
     if total is not None and len(records) < min(total, row_cap):
         raise NotNarrable(f"only {len(records)} of {total} declared records could be fetched")
-    return records
+    more = len(records) > row_cap or (total is not None and total > len(records)) \
+        or (next_url is not None and next_url not in seen_urls)
+    return records[:row_cap], more
 
 
 class GenericJSONConnector(Connector):
     shape = "generic_json"
 
     def fetch(self, resource: dict, package: dict, **_):
-        records = fetch_all_records(resource.get("url", ""))
-        truncated = len(records) > ROW_CAP
+        records, truncated = fetch_all_records(resource.get("url", ""))
 
-        df = pd.json_normalize(records[:ROW_CAP])
+        df = pd.json_normalize(records)
         usable_cols = [c for c in df.columns if df[c].notna().any()]
         df = df[usable_cols]
         if df.shape[1] < 2 or df.shape[0] < 5:
