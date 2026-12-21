@@ -9,6 +9,11 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from publish import notify
 
+@pytest.fixture(autouse=True)
+def _not_in_actions(monkeypatch):
+    monkeypatch.delenv("GITHUB_OUTPUT", raising=False)
+
+
 REPORT = {"slug": "2026-12-21-bathing-water-api", "narrative": {"headline": "79% of bathing waters rated Excellent — Dún Laoghaire"}}
 
 
@@ -59,7 +64,22 @@ def test_push_is_outside_the_publish_failure_handler():
     assert source.index("except Exception") < source.index("notify_published(report)")
 
 
-def test_workflow_passes_the_topic_to_the_pipeline():
+def test_in_actions_the_push_is_handed_to_the_workflow(monkeypatch, tmp_path):
+    output = tmp_path / "out"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(output))
+    monkeypatch.setattr(notify, "NTFY_TOPIC", "topic-abc")
+    monkeypatch.setattr(notify.httpx, "post", lambda *a, **k: pytest.fail("must wait for the git push"))
+    report = {**REPORT, "narrative": {"headline": "Two\nlines"}}
+    assert notify.notify_published(report) is True
+    assert output.read_text(encoding="utf-8") == (
+        "report_headline=Two lines\n"
+        "report_url=https://geraco.github.io/GovDataIRL/reports/2026-12-21-bathing-water-api.html\n")
+
+
+def test_workflow_sends_the_push_after_pushing_the_report():
     workflow = (Path(__file__).parent.parent / ".github/workflows/publish.yml").read_text()
-    run_step = workflow.split("- name: Run pipeline", 1)[1].split("- name:", 1)[0]
-    assert "NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}" in run_step
+    assert workflow.index("git push") < workflow.index("- name: Notify new report")
+    notify_step = workflow.split("- name: Notify new report", 1)[1].split("- name:", 1)[0]
+    assert "NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}" in notify_step
+    assert "steps.pipeline.outputs.report_url" in notify_step
+    assert "id: pipeline" in workflow

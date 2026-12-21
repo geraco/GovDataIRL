@@ -21,9 +21,9 @@ jobs:
       - run: pip install -r requirements.txt
 
       - name: Run pipeline
+        id: pipeline
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: python run.py
 
       - name: Commit output
@@ -33,3 +33,23 @@ jobs:
           git add docs db/datagovie.sqlite
           git diff --cached --quiet || git commit -m "Publish: automated run $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           git push
+
+      # After the push, so the link works (GitHub Pages may take a minute to
+      # rebuild) and no push goes out for a report that never reached main.
+      - name: Notify new report
+        if: steps.pipeline.outputs.report_url != ''
+        continue-on-error: true
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          HEADLINE: ${{ steps.pipeline.outputs.report_headline }}
+          REPORT_URL: ${{ steps.pipeline.outputs.report_url }}
+        run: |
+          if [ -z "$NTFY_TOPIC" ]; then
+            echo "NTFY_TOPIC secret unset, no push sent"
+            exit 0
+          fi
+          curl -fsS --retry 3 \
+            -H "Title: New data story" \
+            -H "Click: $REPORT_URL" \
+            --data-binary "$HEADLINE" \
+            "https://ntfy.sh/$NTFY_TOPIC"

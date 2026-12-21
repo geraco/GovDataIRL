@@ -288,7 +288,7 @@
       ],
       "requirementIds": [],
       "createdAt": "2026-08-10T09:32:25Z",
-      "notes": "2026-12-21: gerry added the NTFY_TOPIC repo secret. Fixed: the workflow never passed NTFY_TOPIC to run.py; the Click link was relative; a failed push inside _try_publish logged the run as failed and re-rolled (second Claude spend, second report). AC1 is unmet until a real run delivers a push."
+      "notes": "2026-12-21: gerry added the NTFY_TOPIC repo secret. Fixed: the workflow never passed NTFY_TOPIC to run.py; the Click link was relative; a failed push inside _try_publish logged the run as failed and re-rolled (second Claude spend, second report).  In GitHub Actions the push is sent by a workflow step after the git push (run.py hands over the headline and link as step outputs), so the link works and no push goes out for a report that never reached main. AC1 is unmet until a real run delivers a push."
     },
     {
       "id": "T012",
