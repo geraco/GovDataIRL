@@ -62,6 +62,7 @@ select { border: 1px solid; padding: 9px 14px; border-radius: 24px; font-size: .
 .report-wrap { overflow-wrap: anywhere; max-width: 720px; margin: auto; padding: 3rem 0 5rem; }
 .report-wrap h1 { font-size: clamp(2rem,4vw,3.4rem); margin: 0.2em 0 0.4em; }
 .report-wrap .headline { font-size: 1.4rem; color: var(--accent); margin: 1.2em 0 0.6em; }
+.report-wrap .standfirst { font-size: 1.1rem; line-height: 1.5; margin: 0 0 1.2em; }
 .meta { color: var(--muted); font-size: 0.9rem; }
 .meta a { color: var(--muted); }
 .badge {
