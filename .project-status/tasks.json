@@ -336,7 +336,7 @@
       "id": "T014",
       "title": "Manually reviewed backlog of early reports before unattended running",
       "phaseId": "P7",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "objective": "Manually reviewed backlog of early reports before unattended running.",
       "acceptanceCriteria": [
         {
@@ -346,10 +346,12 @@
         }
       ],
       "dependsOn": [],
-      "relatedFiles": [],
+      "relatedFiles": [
+        "reviews/2026-12-21-early-reports.md"
+      ],
       "requirementIds": [],
       "createdAt": "2026-08-10T09:32:25Z",
-      "notes": "No evidence found. The first automated bot publish is dated well inside the first day of the repository. See DR-001."
+      "notes": "DR-001 answered 2026-12-21: gerry chose to review the published reports. Claude reviewed all 14 against source data (reviews/2026-12-21-early-reports.md): 7 reports have false or misleading headlines (Dublin Bikes x2, bathing water x2, Moby x2, pedestrian counters 2026-10-18), every ranking chart misstates the '% ahead' gap, and two reports publish the AI's working notes. AC1 is not met until gerry signs off the review and decides what happens to the flawed reports."
     },
     {
       "id": "T015",
