@@ -6,6 +6,8 @@ compatibility_date = "2025-01-01"
 GITHUB_REPO = "geraco/GovDataIRL"
 WORKFLOW_FILE = "publish.yml"
 RATE_LIMIT_SECONDS = "900"
+# Most button-triggered runs per UTC day (the 06:00 scheduled run is separate).
+DAILY_RUN_CAP = "5"
 
 [[kv_namespaces]]
 binding = "RATE_LIMIT"

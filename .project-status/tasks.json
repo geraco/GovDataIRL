@@ -590,6 +590,48 @@
       "requirementIds": [],
       "completedAt": "2026-12-20T19:31:45Z",
       "notes": "Also added: each run re-probes the 60 stalest packages (STALE_REPROBE_SIZE) so earlier wrong scores are corrected. Scratch refresh: SPQ20 re-scored from 80 to 50; eligible packages 98 across 14 publishers; 400 picks hit 85 datasets. Not changed: the already-published SPQ20 report remains on the site."
+    },
+    {
+      "id": "T019",
+      "title": "Daily cap on Run now button runs (TD-003)",
+      "phaseId": "P7",
+      "objective": "The public Run now button can start a paid run every 15 minutes, up to about 96 a day. Cap button-triggered runs at 5 per UTC day (chosen by gerry 2026-12-21) with a clear message when the cap is reached.",
+      "acceptanceCriteria": [
+        {
+          "id": "AC1",
+          "text": "The Worker refuses a trigger once DAILY_RUN_CAP (default 5) runs have been dispatched in the current UTC day, without calling GitHub",
+          "met": true,
+          "metAt": "2026-12-21T00:34:24Z",
+          "evidence": "worker/test.mjs: five runs 16 minutes apart succeed; the sixth returns 429 and the GitHub stub records no sixth dispatch."
+        },
+        {
+          "id": "AC2",
+          "text": "The refusal returns HTTP 429 with a message naming the cap, the 06:00 UTC scheduled run and the midnight UTC reset, which the page shows as-is",
+          "met": true,
+          "metAt": "2026-12-21T00:34:24Z",
+          "evidence": "worker/test.mjs asserts the 429 message names 'limit of 5 on-demand runs', '06:00 UTC' and 'midnight UTC'; docs/index.html already displays body.message unchanged."
+        },
+        {
+          "id": "AC3",
+          "text": "A run counts only after GitHub accepts the dispatch, the count is stored in the existing RATE_LIMIT KV namespace per UTC day with a TTL, and the 15 minute gap still applies",
+          "met": true,
+          "metAt": "2026-12-21T00:34:24Z",
+          "evidence": "Counter key runs:YYYY-MM-DD in RATE_LIMIT with expirationTtl 2 days, written after resp.ok; test.mjs checks a refused GitHub dispatch (502) leaves no count, a new UTC day starts at 1, and the 15 minute 'triggered recently' refusal still fires."
+        }
+      ],
+      "dependsOn": [
+        "T010"
+      ],
+      "relatedFiles": [
+        "worker/index.js",
+        "worker/wrangler.toml",
+        "worker/test.mjs"
+      ],
+      "status": "COMPLETE",
+      "createdAt": "2026-12-21T00:33:55Z",
+      "requirementIds": [],
+      "completedAt": "2026-12-21T00:34:24Z",
+      "notes": "Not deployed: the live Worker changes only after gerry runs 'wrangler deploy' in worker/. KV is not atomic; simultaneous requests could undercount, accepted given the 15 minute gap."
     }
   ]
 }
