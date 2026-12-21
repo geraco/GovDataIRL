@@ -109,6 +109,24 @@
         "T018",
         "T012"
       ]
+    },
+    {
+      "id": "ADR-008",
+      "title": "Make reports livelier through a story framework in the writer prompt, checked by a stricter fact-check",
+      "status": "ACCEPTED",
+      "decision": "Pass A first picks one angle from eight story types and records it, then writes a short headline, a standfirst, 3-5 story beats (meaning first, then the number) and a caveat, under absolute rules on numbers, cause, scope, truncation and hype. Pass C checks the standfirst too, redoes simple arithmetic, and checks cause, scope and tone. A stripped headline fails the candidate.",
+      "context": "gerry found the reports tame and boring: headlines restated correlations and observations listed every statistic. The early-report review found 7 of 14 headlines false, so livelier writing must not loosen accuracy.",
+      "reason": "Most of the dullness came from the prompt asking for a headline plus a list of grounded observations, with no step to find a story or say why it matters. Specifics, contrasts and human-scale arithmetic make a story interesting without new claims, and each of those can be checked against the profile.",
+      "alternatives": [
+        "A third AI pass that rewrites the verified text for style: not chosen, a rewrite after the fact-check would publish unchecked sentences, or need a second fact-check and more credits",
+        "Let the writer explain causes with hedged language ('may reflect'): not chosen, the explanations can't be checked against the profile and are where a lively story turns false",
+        "Raise the model's temperature or effort for more colour: not chosen, it changes wording at random rather than giving the writer an angle",
+        "Feed web-search context into the draft itself: not chosen, external claims are not verifiable by Pass C; they stay in the separate 'Why this matters' note"
+      ],
+      "relatedTasks": [
+        "T022",
+        "T004"
+      ]
     }
   ],
   "decisionsRequired": [

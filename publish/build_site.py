@@ -69,7 +69,7 @@ def build_report(pipeline_result: dict, source_notes: dict, chart_tags: list[str
     with connect() as conn:
         upsert(conn, "reports", {
             "report_id": report["report_id"], "resource_id": resource_id, "slug": slug,
-            "headline": narrative["headline"], "teaser": narrative["headline"],
+            "headline": narrative["headline"], "teaser": narrative.get("standfirst") or narrative["headline"],
             "publisher": source_notes["publisher"], "published_at": report["published_at"],
             "narrative_json": json.dumps(pipeline_result, default=str),
             "html_path": str(html_path),

@@ -25,6 +25,9 @@
   </p>
 
   <p class="headline">{{ report.narrative.headline }}</p>
+  {% if report.narrative.standfirst %}
+  <p class="standfirst">{{ report.narrative.standfirst }}</p>
+  {% endif %}
 
   {% if report.narrative.correction %}
   <div class="correction"><strong>Correction:</strong> {{ report.narrative.correction }}</div>

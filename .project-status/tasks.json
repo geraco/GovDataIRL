@@ -652,6 +652,60 @@
       "createdAt": "2026-12-21T00:48:11Z",
       "completedAt": "2026-12-21T00:48:11Z",
       "notes": "Also fixed: boolean columns crashed the profiler's IQR step (Moby IsEBike read from CSV), and data_period_label used admin timestamps such as last_updated. 80 tests pass (pytest). No test-results.json writer exists in the project, so none was written."
+    },
+    {
+      "id": "T022",
+      "title": "Story framework for the report writer, so reports read as stories rather than statistics",
+      "phaseId": "P7",
+      "status": "IN_PROGRESS",
+      "objective": "gerry found the reports tame and boring. Rewrite the Pass A prompt around a storytelling framework (angle first, headline, standfirst, story beats) and extend Pass C so livelier writing cannot cost accuracy.",
+      "acceptanceCriteria": [
+        {
+          "id": "AC1",
+          "text": "Pass A picks and records an angle (story type, one-line story, why a reader cares) before writing",
+          "met": true,
+          "evidence": "analyst/pass_a_draft.py SCHEMA requires angle with an enum of 8 story types; prompt Step 1; tests/test_story_framework.py"
+        },
+        {
+          "id": "AC2",
+          "text": "Reports carry a headline, a standfirst, 3-5 story beats and a caveat; the standfirst is printed under the headline and is the archive and feed teaser; older reports still render",
+          "met": true,
+          "evidence": "rendering/templates/report.html, publish/build_site.py teaser; render tests with and without a standfirst"
+        },
+        {
+          "id": "AC3",
+          "text": "Pass C checks every published sentence, the standfirst included, for numbers (redoing simple arithmetic), direction, cause, scope and tone",
+          "met": true,
+          "evidence": "analyst/pass_c_verify.py SYSTEM_PROMPT and SCHEMA field enum; test_fact_check_covers_the_standfirst_and_lively_writing_risks"
+        },
+        {
+          "id": "AC4",
+          "text": "A headline the fact-check strips fails the candidate instead of being published unchecked",
+          "met": true,
+          "evidence": "apply_verification raises HeadlineRejected (a RuntimeError, so run.py re-rolls); before this it fell back to the original headline. Test covers it"
+        },
+        {
+          "id": "AC5",
+          "text": "One live run publishes a report written under the new prompt, and a person judges it more interesting with no fact-check regression",
+          "met": false,
+          "evidence": "Not yet run: every run spends Anthropic credits, and the cloud session has no API key. Needs gerry to press Run now after merge"
+        }
+      ],
+      "dependsOn": [
+        "T021"
+      ],
+      "relatedFiles": [
+        "analyst/pass_a_draft.py",
+        "analyst/pass_c_verify.py",
+        "analyst/STORY_FRAMEWORK.md",
+        "rendering/templates/report.html",
+        "rendering/templates/base.css",
+        "publish/build_site.py",
+        "tests/test_story_framework.py"
+      ],
+      "requirementIds": [],
+      "createdAt": "2026-12-21T01:19:49Z",
+      "notes": "Built on PR #3's branch (T021/T014) because both touch the analyst and report template. 100 tests pass offline (pytest); no Claude calls were made. T014 stays IN_PROGRESS alongside this, waiting only on gerry's sign-off of the review."
     }
   ]
 }
