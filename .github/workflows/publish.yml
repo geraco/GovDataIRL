@@ -32,3 +32,22 @@ jobs:
           git add docs db/datagovie.sqlite
           git diff --cached --quiet || git commit -m "Publish: automated run $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           git push
+
+      - name: Alert on failure
+        if: failure()
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          EVENT: ${{ github.event_name }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$NTFY_TOPIC" ]; then
+            echo "::warning::NTFY_TOPIC secret unset, no failure alert sent"
+            exit 0
+          fi
+          curl -fsS --retry 3 \
+            -H "Title: GovDataIRL run failed" \
+            -H "Priority: high" \
+            -H "Tags: warning" \
+            -H "Click: $RUN_URL" \
+            -d "The $EVENT run failed. Tap to open the log." \
+            "https://ntfy.sh/$NTFY_TOPIC"

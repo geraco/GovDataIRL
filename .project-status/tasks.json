@@ -590,6 +590,45 @@
       "requirementIds": [],
       "completedAt": "2026-12-20T19:31:45Z",
       "notes": "Also added: each run re-probes the 60 stalest packages (STALE_REPROBE_SIZE) so earlier wrong scores are corrected. Scratch refresh: SPQ20 re-scored from 80 to 50; eligible packages 98 across 14 publishers; 400 picks hit 85 datasets. Not changed: the already-published SPQ20 report remains on the site."
+    },
+    {
+      "id": "T020",
+      "title": "Push alert when the daily publish workflow fails",
+      "phaseId": "P7",
+      "objective": "Scheduled runs failed silently from about 2026-11-17 to 2026-12-20 because a workflow failure alerts nobody. Send an ntfy push when any step of publish.yml fails, for scheduled and manual runs.",
+      "acceptanceCriteria": [
+        {
+          "id": "AC1",
+          "text": "publish.yml has a final step with if: failure() that posts to ntfy.sh/$NTFY_TOPIC with a tap link to the failed run's log",
+          "met": true,
+          "metAt": "2026-12-21T00:34:21Z",
+          "evidence": "Step 'Alert on failure' added; YAML parses; script run locally with a stub curl sends Title/Priority/Click headers to https://ntfy.sh/<topic>."
+        },
+        {
+          "id": "AC2",
+          "text": "With NTFY_TOPIC unset the step logs a warning and does not itself fail",
+          "met": true,
+          "metAt": "2026-12-21T00:34:21Z",
+          "evidence": "Script run locally with empty NTFY_TOPIC prints the ::warning:: line and exits 0."
+        },
+        {
+          "id": "AC3",
+          "text": "A real failed workflow run on GitHub delivers the alert to the owner's phone",
+          "met": false,
+          "metAt": null,
+          "evidence": null
+        }
+      ],
+      "dependsOn": [
+        "T009"
+      ],
+      "relatedFiles": [
+        ".github/workflows/publish.yml"
+      ],
+      "status": "IN_PROGRESS",
+      "createdAt": "2026-12-21T00:34:21Z",
+      "requirementIds": [],
+      "notes": "Kept to the failure step only; passing NTFY_TOPIC to run.py and the notify.py tap link belong to T011. AC3 needs gerry to confirm the NTFY_TOPIC secret and trigger a deliberate failure."
     }
   ]
 }
