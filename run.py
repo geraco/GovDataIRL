@@ -70,8 +70,6 @@ def _try_publish(candidate: dict) -> bool:
             data_period=data_period_label(profile),
         )
         _log_run(candidate["resource_id"], "success", published_report_id=report["report_id"])
-        notify_published(report)
-        return True
     except Exception as e:
         # Deliberately broad: a candidate-specific failure (bad data, a
         # hallucinated tool call, an API error) must never crash the whole
@@ -82,6 +80,12 @@ def _try_publish(candidate: dict) -> bool:
         print(f"[run] failed on {candidate['title']}: {type(e).__name__}: {e}")
         traceback.print_exc()
         return False
+
+    # Outside the try on purpose: the report is already published, so a failed
+    # push must never count as a failed run and trigger a re-roll (a second
+    # Claude spend and a second report).
+    notify_published(report)
+    return True
 
 
 def main():

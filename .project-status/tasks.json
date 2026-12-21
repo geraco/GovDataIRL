@@ -269,7 +269,7 @@
       "id": "T011",
       "title": "ntfy push notification on publish",
       "phaseId": "P6",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "objective": "ntfy push notification on publish.",
       "acceptanceCriteria": [
         {
@@ -280,11 +280,15 @@
       ],
       "dependsOn": [],
       "relatedFiles": [
-        "publish/notify.py"
+        "publish/notify.py",
+        "run.py",
+        "config.py",
+        ".github/workflows/publish.yml",
+        "tests/test_notify.py"
       ],
       "requirementIds": [],
       "createdAt": "2026-08-10T09:32:25Z",
-      "notes": "README: a no-op until NTFY_TOPIC is set as a repo secret or env var."
+      "notes": "2026-12-21: gerry added the NTFY_TOPIC repo secret. Fixed: the workflow never passed NTFY_TOPIC to run.py; the Click link was relative; a failed push inside _try_publish logged the run as failed and re-rolled (second Claude spend, second report). AC1 is unmet until a real run delivers a push."
     },
     {
       "id": "T012",
@@ -336,13 +340,14 @@
       "id": "T014",
       "title": "Manually reviewed backlog of early reports before unattended running",
       "phaseId": "P7",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETE",
       "objective": "Manually reviewed backlog of early reports before unattended running.",
       "acceptanceCriteria": [
         {
           "id": "AC1",
           "text": "A small backlog of early reports is reviewed by a person before the pipeline runs fully unattended (spec section 11, Phase 7)",
-          "met": false
+          "met": true,
+          "evidence": "Review of all 14 published reports in reviews/2026-12-21-early-reports.md; 13 corrected in PR #3 (merged 2026-12-21); gerry signed the review off in the project thread on 2026-12-21. The review came after unattended running began, as recorded in DR-001."
         }
       ],
       "dependsOn": [
@@ -357,7 +362,8 @@
       ],
       "requirementIds": [],
       "createdAt": "2026-08-10T09:32:25Z",
-      "notes": "DR-001 answered 2026-12-21: gerry chose to review the published reports. Claude reviewed all 14 against source data (reviews/2026-12-21-early-reports.md): 7 reports have false or misleading headlines (Dublin Bikes x2, bathing water x2, Moby x2, pedestrian counters 2026-10-18), every ranking chart misstates the '% ahead' gap, and two reports publish the AI's working notes. AC1 is not met until gerry signs off the review and decides what happens to the flawed reports. 2026-12-21: gerry asked for the reports and the bugs behind them to be fixed. Bugs fixed under T021. 13 reports corrected by scripts/correct_reports_2026_12_21.py with a visible correction note each; Cork needed no change. Bathing pagination confirmed via the EPA API (243 records, 50 per page)."
+      "notes": "DR-001 answered 2026-12-21: gerry chose to review the published reports. Claude reviewed all 14 against source data (reviews/2026-12-21-early-reports.md): 7 reports have false or misleading headlines (Dublin Bikes x2, bathing water x2, Moby x2, pedestrian counters 2026-10-18), every ranking chart misstates the '% ahead' gap, and two reports publish the AI's working notes. AC1 is not met until gerry signs off the review and decides what happens to the flawed reports. 2026-12-21: gerry asked for the reports and the bugs behind them to be fixed. Bugs fixed under T021. 13 reports corrected by scripts/correct_reports_2026_12_21.py with a visible correction note each; Cork needed no change. Bathing pagination confirmed via the EPA API (243 records, 50 per page).",
+      "completedAt": "2026-12-21T01:18:43Z"
     },
     {
       "id": "T015",
