@@ -28,13 +28,16 @@
       "id": "TD-003",
       "description": "The public trigger rate limit is global: one key, default 900 seconds. Anyone can start a paid run whenever the window is open, up to about 96 runs a day, each spending Anthropic credits. There is no per-caller limit or authentication.",
       "severity": "MEDIUM",
-      "status": "OPEN",
+      "status": "RESOLVED",
       "introducedBy": "T010",
       "suggestedResolution": "Decide an acceptable daily cost ceiling; consider a longer window or a daily cap in the Worker.",
       "relatedFiles": [
         "worker/index.js",
         "worker/wrangler.toml"
-      ]
+      ],
+      "resolvedAt": "2026-12-21T00:34:24Z",
+      "resolvedBy": "T019",
+      "resolution": "Daily cap of 5 button-triggered runs per UTC day (DAILY_RUN_CAP) in addition to the 15 minute gap; worst case falls from about 96 to 6 paid runs a day including the scheduled run. Still no per-caller limit; takes effect once the Worker is redeployed."
     },
     {
       "id": "TD-004",
