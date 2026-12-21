@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title> — Ireland Open Data Analyst</title>
+<link rel="icon" href="../brand/favicon.png">
+<style>
+@font-face { font-family: Inter; src: url("../brand/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root {
+  --bg: #fbf8ef;
+  --fg: #1d1b19;
+  --muted: #504e47;
+  --rule: #c6bdab;
+  --accent: #b83410;
+  --gold: #ffcf47;
+}
+* { box-sizing: border-box; }
+body {
+  width: min(1210px, 89%); margin: auto;
+  background: var(--bg); color: var(--fg);
+  font: 1rem/1.6 Inter, sans-serif;
+}
+a { color: var(--accent); }
+button, select { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0; }
+.mast, nav, .actions, #reports { display: flex; align-items: center; gap: 1.5rem; }
+.mast { justify-content: space-between; padding: 24px 0; border-bottom: 2px solid; }
+.mast a, .actions { color: inherit; font-size: .95rem; font-weight: 640; text-decoration: none; }
+.mast .brand { font: 850 2.2rem/1 Inter, sans-serif; letter-spacing: -.06em; }
+.brand span, em, .mast a:hover, #run-now-btn:hover { color: var(--accent); }
+nav a:last-child { padding: 7px 18px; border: 2px solid; border-radius: 32px; }
+h1, h2 { font: 400 clamp(42px,5.57vw,76px)/1.04 Georgia,serif; letter-spacing: -.048em; margin: 0; }
+.kicker { font: bold .8rem/1.5 monospace; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 20px; }
+.kicker:before { content: ""; display: inline-block; width: .78em; height: .78em; margin-right: .75em; border-radius: 50%; background: var(--accent); }
+.hero { display: grid; grid-template-columns: 59% 41%; align-items: center; padding: clamp(40px,4vw,64px) 0; }
+.hero p { max-width: 32rem; font-size: clamp(17px,1.42vw,20px); line-height: 1.5; margin: 24px 0; }
+.browse { background: var(--gold); color: inherit; border: 2px solid; box-shadow: 3px 3px; border-radius: 30px; text-decoration: none; padding: 11px 22px; }
+.browse:hover { transform: translateY(-2px); }
+#run-now-btn { border-bottom: 2px solid var(--accent); }
+#run-now-btn:disabled { opacity: .6; cursor: wait; }
+.stamp, #run-now-status { margin-top: 16px; font: .78rem monospace; color: var(--muted); }
+#run-now-status:empty { display: none; }
+
+/* ProVibed portrait and caption */
+.face { position:relative; isolation:isolate; padding:12% 12% 10%; transform:rotate(5deg); background:none; border:0; color:inherit; cursor:pointer; min-width:0 }
+.face:before { content:""; position:absolute; inset:10% 6% 6%; background:var(--gold) radial-gradient(#0002 .8px,transparent 1px) 0 0/5px 5px; border:2px solid; border-radius:50%; z-index:-1 }
+.face img { display:block; width:100%; height:auto; transform:rotate(-12deg) }
+.face:hover img { transform:rotate(-5deg) translateY(-5px) }
+.quote { position:absolute; bottom:1%; right:1%; background:white; border:2px solid; box-shadow:3px 4px; transform:rotate(-10deg); padding:9px 16px; font:bold italic clamp(15px,1.6vw,22px) Georgia,serif; max-width:96% }
+.quote:after { content:""; position:absolute; left:25%; top:-10px; width:15px; height:15px; background:white; border-left:2px solid; border-top:2px solid; transform:skew(22deg) rotate(45deg) }
+
+#reports { border-top: 2px solid; padding: 26px 0; gap: 12px; flex-wrap: wrap; }
+h2 { font-size: clamp(38px,4vw,60px); margin-right: auto; }
+select { border: 1px solid; padding: 9px 14px; border-radius: 24px; font-size: .9rem; max-width: 34%; text-overflow: ellipsis; }
+.archive-list { padding-bottom: 4rem; }
+.archive-item { position: relative; border-top: 1px solid var(--rule); padding: 26px 6% 26px 0; }
+.archive-item a.title { display: block; max-width: 55ch; font: clamp(23px,2.25vw,34px)/1.17 Georgia,serif; letter-spacing: -.025em; color: inherit; text-decoration: none; }
+.title:after { content: "↗"; position: absolute; top: 26px; right: 0; color: var(--accent); }
+.archive-item .row { display: flex; gap: 8px 18px; align-items: center; flex-wrap: wrap; margin-top: 14px; font: .8rem/1.4 monospace; color: var(--muted); }
+.pub-badge { font: 650 .85rem Inter,sans-serif; }
+.archive-item a.title:hover { color: var(--accent); }
+.conf-dots { display: flex; gap: 2px; align-items: center; }
+.conf-dots .dot { width: 6px; height: 6px; border-radius: 1px; display: inline-block; background: var(--rule); }
+.conf-dots .dot.on { background: var(--accent); }
+.freshness { font-weight: 500; }
+.freshness.fresh { color: #3A7A5E; }
+.freshness.aging { color: #845908; }
+.freshness.stale { color: var(--accent); }
+
+/* ---- report page ---- */
+.report-wrap { overflow-wrap: anywhere; max-width: 720px; margin: auto; padding: 3rem 0 5rem; }
+.report-wrap h1 { font-size: clamp(2rem,4vw,3.4rem); margin: 0.2em 0 0.4em; }
+.report-wrap .headline { font-size: 1.4rem; color: var(--accent); margin: 1.2em 0 0.6em; }
+.meta { color: var(--muted); font-size: 0.9rem; }
+.meta a { color: var(--muted); }
+.badge {
+  display: inline-block; border: 1px solid var(--rule); border-radius: 999px;
+  padding: 0.15em 0.7em; font-size: 0.8rem; color: var(--muted);
+}
+.badge.data-period { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.observations { padding-left: 1.2em; }
+.observations li { margin: 0.6em 0; }
+
+.why-it-matters {
+  margin: 1.5rem 0; padding: 1rem 1.25rem;
+  background: color-mix(in srgb, var(--accent) 4%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent); border-radius: 4px;
+}
+.why-it-matters .kicker { margin-bottom: 0.4rem; }
+.why-it-matters p { margin: 0; font-size: 0.95rem; }
+.why-it-matters .sources { margin-top: 0.6rem; font-size: 0.8rem; color: var(--muted); }
+.why-it-matters .sources a { color: var(--muted); }
+
+/* ---- Observable Plot chart embeds ---- */
+.chart-block {
+  width: 100%; margin: 2.25rem calc(-1 * (100vw - 680px) / 2 + 1.25rem) 2.25rem 0;
+  max-width: none; padding: 0;
+}
+@media (max-width: 760px) { .chart-block { margin: 2.25rem 0; } }
+.chart-title {
+  font-family: "Source Serif 4", Georgia, serif; font-weight: 600; font-size: 1.05rem;
+  margin: 0 0 0.75rem; color: var(--fg);
+}
+.obs-plot-container { min-height: 60px; }
+.obs-plot-container svg { max-width: 100%; height: auto; }
+details.chart-data { margin-top: 0.5rem; font-size: 0.85rem; color: var(--muted); }
+details.chart-data summary { cursor: pointer; }
+details.chart-data table { border-collapse: collapse; margin-top: 0.5rem; font-size: 0.85rem; }
+details.chart-data th, details.chart-data td { text-align: left; padding: 0.25em 0.9em 0.25em 0; border-bottom: 1px solid var(--rule); }
+.caveat {
+  border-left: 3px solid var(--accent); padding: 0.6em 1em;
+  background: color-mix(in srgb, var(--accent) 6%, transparent); margin: 2rem 0; font-size: 0.95rem;
+}
+.correction {
+  border: 1px solid var(--rule); border-left: 3px solid var(--fg); padding: 0.6em 1em;
+  margin: 1rem 0 1.5rem; font-size: 0.9rem;
+}
+details.source-method { margin-top: 2rem; font-size: 0.9rem; color: var(--muted); }
+details.source-method summary { cursor: pointer; color: var(--fg); font-weight: 600; }
+hr { border: none; border-top: 1px solid var(--rule); margin: 2.5rem 0; }
+.tabular-nums { font-variant-numeric: tabular-nums; }
+details.chart-data { overflow-x: auto; }
+@media (max-width: 760px) {
+  .mast { padding: 18px 0; }
+  .mast .brand { font-size: 1.75rem; }
+  nav, .mast { gap: 12px; }
+  .mast nav a { font-size: .8rem; }
+  nav a:last-child { padding: 4px 8px; }
+  .hero { grid-template-columns: 1fr; padding: 34px 0; }
+  .face { width: min(76%,320px); margin: 16px auto 0; }
+  .hero h1 { font-size: 10vw; }
+  .hero p { margin: 16px 0 22px; }
+  .actions { gap: 16px; }
+  .browse { padding: 10px 15px; }
+  h2 { width: 100%; }
+  select { flex: 1; min-width: 0; max-width: none; padding: 8px; }
+  .archive-item { padding-right: 0; }
+  .title:after { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="mast"><a class="brand" href="https://provibed.org/">ProVibed<span>.</span></a>
+  <a href="../index.html">← All reports</a>
+</header>
+<div class="report-wrap">
+  <div class="kicker">Ireland Open Data Analyst</div>
+  <h1>Westport Hse. Rainfall Data</h1>
+  <p class="meta">
+    <span class="badge">Met Éireann</span>
+    <span class="badge">Creative Commons Attribution 4.0</span>
+    
+    &middot; dataset listing last updated 2025-11-10T15:30:50.352775
+  </p>
+
+  <p class="headline">At Westport Hse. in the 1940s and early 1950s, monthly rainfall tracked the number of "wet days" closely, so wetter months were mostly rainier on more days, not just in heavier downpours.</p>
+
+  
+
+  
+  <div class="why-it-matters">
+    <div class="kicker">Why this matters</div>
+    <p>Westport House's old rainfall records are part of the long-term weather record Met Éireann uses to understand how Ireland's climate behaves, particularly in the wet west. Knowing whether wet months come from more rainy days or from heavier downpours helps with planning for flooding, drainage and farming. Historical stations like this give a baseline for comparing today's weather patterns.</p>
+    
+  </div>
+  
+
+  <ul class="observations">
+    
+    <li>The number of rain days in a month and the number of wet days move together very strongly (correlation 0.883). Months with many days of some rain nearly always had many days of more meaningful rain.</li>
+    
+    <li>Total monthly rainfall also rises with the number of wet days (correlation 0.845). It is less closely tied to rain days (0.678) and to the greatest single-day fall (0.63).</li>
+    
+    <li>Monthly rainfall ranged from 8.3 to 260.1, with an average of about 113.1 and a median of 103.75. A few very wet months pull the average above the median; 3 of 144 monthly totals are statistical outliers.</li>
+    
+    <li>The station recorded 156 months, from 1941 to 1953. Rainfall is missing for about 7.7% of them, and the greatest daily fall is missing for 29.5%.</li>
+    
+    <li>Rain days and wet days are each missing for 31.4% of months. In the sample rows, months flagged with a code of 8 have no measurements at all.</li>
+    
+  </ul>
+
+  
+  
+<figure class="chart-block">
+  <figcaption class="chart-title">Rd and Wd show a strong positive correlation (r=0.883).</figcaption>
+  <div id="chart-0" class="obs-plot-container" role="img" aria-label="Rd and Wd show a strong positive correlation (r=0.883)."></div>
+  <details class="chart-data"><summary>View underlying data</summary><table><thead><tr><th>Rd</th><th>Wd</th></tr></thead><tbody><tr><td>18.0</td><td class='tabular-nums'>16.0</td></tr><tr><td>20.0</td><td class='tabular-nums'>18.0</td></tr><tr><td>15.0</td><td class='tabular-nums'>11.0</td></tr><tr><td>14.0</td><td class='tabular-nums'>11.0</td></tr><tr><td>15.0</td><td class='tabular-nums'>7.0</td></tr><tr><td>20.0</td><td class='tabular-nums'>15.0</td></tr><tr><td>25.0</td><td class='tabular-nums'>22.0</td></tr><tr><td>12.0</td><td class='tabular-nums'>7.0</td></tr><tr><td>17.0</td><td class='tabular-nums'>15.0</td></tr><tr><td>24.0</td><td class='tabular-nums'>23.0</td></tr><tr><td>25.0</td><td class='tabular-nums'>12.0</td></tr><tr><td>30.0</td><td class='tabular-nums'>26.0</td></tr><tr><td>13.0</td><td class='tabular-nums'>7.0</td></tr><tr><td>21.0</td><td class='tabular-nums'>15.0</td></tr><tr><td>11.0</td><td class='tabular-nums'>10.0</td></tr><tr><td>19.0</td><td class='tabular-nums'>16.0</td></tr><tr><td>11.0</td><td class='tabular-nums'>3.0</td></tr><tr><td>26.0</td><td class='tabular-nums'>20.0</td></tr><tr><td>27.0</td><td class='tabular-nums'>22.0</td></tr><tr><td>25.0</td><td class='tabular-nums'>20.0</td></tr><tr><td>23.0</td><td class='tabular-nums'>17.0</td></tr><tr><td>17.0</td><td class='tabular-nums'>11.0</td></tr><tr><td>30.0</td><td class='tabular-nums'>25.0</td></tr><tr><td>31.0</td><td class='tabular-nums'>26.0</td></tr><tr><td>26.0</td><td class='tabular-nums'>17.0</td></tr><tr><td>25.0</td><td class='tabular-nums'>13.0</td></tr><tr><td>20.0</td><td class='tabular-nums'>9.0</td></tr><tr><td>19.0</td><td class='tabular-nums'>14.0</td></tr><tr><td>21.0</td><td class='tabular-nums'>18.0</td></tr><tr><td>17.0</td><td class='tabular-nums'>11.0</td></tr><tr><td>30.0</td><td class='tabular-nums'>20.0</td></tr><tr><td>29.0</td><td class='tabular-nums'>21.0</td></tr><tr><td>31.0</td><td class='tabular-nums'>24.0</td></tr><tr><td>29.0</td><td class='tabular-nums'>19.0</td></tr><tr><td>21.0</td><td class='tabular-nums'>12.0</td></tr><tr><td>28.0</td><td class='tabular-nums'>21.0</td></tr><tr><td>20.0</td><td class='tabular-nums'>13.0</td></tr><tr><td>15.0</td><td class='tabular-nums'>7.0</td></tr><tr><td>18.0</td><td class='tabular-nums'>10.0</td></tr><tr><td>21.0</td><td class='tabular-nums'>16.0</td></tr><tr><td>22.0</td><td class='tabular-nums'>16.0</td></tr><tr><td>20.0</td><td class='tabular-nums'>16.0</td></tr><tr><td>21.0</td><td class='tabular-nums'>15.0</td></tr><tr><td>21.0</td><td class='tabular-nums'>14.0</td></tr><tr><td>28.0</td><td class='tabular-nums'>22.0</td></tr><tr><td>28.0</td><td class='tabular-nums'>23.0</td></tr><tr><td>28.0</td><td class='tabular-nums'>22.0</td></tr><tr><td>24.0</td><td class='tabular-nums'>20.0</td></tr><tr><td>15.0</td><td class='tabular-nums'>13.0</td></tr><tr><td>17.0</td><td class='tabular-nums'>13.0</td></tr><tr><td>24.0</td><td class='tabular-nums'>21.0</td></tr><tr><td>22.0</td><td class='tabular-nums'>21.0</td></tr><tr><td>20.0</td><td class='tabular-nums'>16.0</td></tr><tr><td>20.0</td><td class='tabular-nums'>14.0</td></tr><tr><td>18.0</td><td class='tabular-nums'>14.0</td></tr><tr><td>13.0</td><td class='tabular-nums'>13.0</td></tr><tr><td>12.0</td><td class='tabular-nums'>7.0</td></tr><tr><td>27.0</td><td class='tabular-nums'>22.0</td></tr><tr><td>24.0</td><td class='tabular-nums'>21.0</td></tr><tr><td>23.0</td><td class='tabular-nums'>17.0</td></tr><tr><td>15.0</td><td class='tabular-nums'>13.0</td></tr><tr><td>15.0</td><td class='tabular-nums'>9.0</td></tr><tr><td>11.0</td><td class='tabular-nums'>7.0</td></tr><tr><td>27.0</td><td class='tabular-nums'>23.0</td></tr><tr><td>22.0</td><td class='tabular-nums'>15.0</td></tr><tr><td>28.0</td><td class='tabular-nums'>23.0</td></tr><tr><td>27.0</td><td class='tabular-nums'>22.0</td></tr><tr><td>10.0</td><td class='tabular-nums'>8.0</td></tr><tr><td>21.0</td><td class='tabular-nums'>21.0</td></tr><tr><td>26.0</td><td class='tabular-nums'>23.0</td></tr><tr><td>17.0</td><td class='tabular-nums'>14.0</td></tr><tr><td>4.0</td><td class='tabular-nums'>3.0</td></tr><tr><td>21.0</td><td class='tabular-nums'>19.0</td></tr><tr><td>18.0</td><td class='tabular-nums'>15.0</td></tr><tr><td>17.0</td><td class='tabular-nums'>11.0</td></tr><tr><td>18.0</td><td class='tabular-nums'>15.0</td></tr><tr><td>8.0</td><td class='tabular-nums'>4.0</td></tr><tr><td>21.0</td><td class='tabular-nums'>17.0</td></tr><tr><td>16.0</td><td class='tabular-nums'>14.0</td></tr><tr><td>23.0</td><td class='tabular-nums'>22.0</td></tr><tr><td>17.0</td><td class='tabular-nums'>16.0</td></tr><tr><td>15.0</td><td class='tabular-nums'>14.0</td></tr><tr><td>13.0</td><td class='tabular-nums'>12.0</td></tr><tr><td>19.0</td><td class='tabular-nums'>16.0</td></tr><tr><td>15.0</td><td class='tabular-nums'>10.0</td></tr><tr><td>18.0</td><td class='tabular-nums'>13.0</td></tr><tr><td>16.0</td><td class='tabular-nums'>13.0</td></tr><tr><td>21.0</td><td class='tabular-nums'>18.0</td></tr><tr><td>24.0</td><td class='tabular-nums'>22.0</td></tr><tr><td>23.0</td><td class='tabular-nums'>19.0</td></tr><tr><td>19.0</td><td class='tabular-nums'>15.0</td></tr><tr><td>21.0</td><td class='tabular-nums'>21.0</td></tr><tr><td>28.0</td><td class='tabular-nums'>21.0</td></tr><tr><td>21.0</td><td class='tabular-nums'>16.0</td></tr><tr><td>14.0</td><td class='tabular-nums'>9.0</td></tr><tr><td>22.0</td><td class='tabular-nums'>20.0</td></tr><tr><td>19.0</td><td class='tabular-nums'>17.0</td></tr><tr><td>23.0</td><td class='tabular-nums'>23.0</td></tr><tr><td>12.0</td><td class='tabular-nums'>10.0</td></tr><tr><td>24.0</td><td class='tabular-nums'>22.0</td></tr><tr><td>9.0</td><td class='tabular-nums'>8.0</td></tr><tr><td>15.0</td><td class='tabular-nums'>13.0</td></tr><tr><td>27.0</td><td class='tabular-nums'>27.0</td></tr><tr><td>27.0</td><td class='tabular-nums'>27.0</td></tr><tr><td>24.0</td><td class='tabular-nums'>22.0</td></tr><tr><td>20.0</td><td class='tabular-nums'>19.0</td></tr><tr><td>23.0</td><td class='tabular-nums'>22.0</td></tr></tbody></table></details>
+</figure>
+<script type="module">
+import * as Plot from "https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6/+esm";
+
+const data = [{"x": 18.0, "y": 16.0}, {"x": 20.0, "y": 18.0}, {"x": 15.0, "y": 11.0}, {"x": 14.0, "y": 11.0}, {"x": 15.0, "y": 7.0}, {"x": 20.0, "y": 15.0}, {"x": 25.0, "y": 22.0}, {"x": 12.0, "y": 7.0}, {"x": 17.0, "y": 15.0}, {"x": 24.0, "y": 23.0}, {"x": 25.0, "y": 12.0}, {"x": 30.0, "y": 26.0}, {"x": 13.0, "y": 7.0}, {"x": 21.0, "y": 15.0}, {"x": 11.0, "y": 10.0}, {"x": 19.0, "y": 16.0}, {"x": 11.0, "y": 3.0}, {"x": 26.0, "y": 20.0}, {"x": 27.0, "y": 22.0}, {"x": 25.0, "y": 20.0}, {"x": 23.0, "y": 17.0}, {"x": 17.0, "y": 11.0}, {"x": 30.0, "y": 25.0}, {"x": 31.0, "y": 26.0}, {"x": 26.0, "y": 17.0}, {"x": 25.0, "y": 13.0}, {"x": 20.0, "y": 9.0}, {"x": 19.0, "y": 14.0}, {"x": 21.0, "y": 18.0}, {"x": 17.0, "y": 11.0}, {"x": 30.0, "y": 20.0}, {"x": 29.0, "y": 21.0}, {"x": 31.0, "y": 24.0}, {"x": 29.0, "y": 19.0}, {"x": 21.0, "y": 12.0}, {"x": 28.0, "y": 21.0}, {"x": 20.0, "y": 13.0}, {"x": 15.0, "y": 7.0}, {"x": 18.0, "y": 10.0}, {"x": 21.0, "y": 16.0}, {"x": 22.0, "y": 16.0}, {"x": 20.0, "y": 16.0}, {"x": 21.0, "y": 15.0}, {"x": 21.0, "y": 14.0}, {"x": 28.0, "y": 22.0}, {"x": 28.0, "y": 23.0}, {"x": 28.0, "y": 22.0}, {"x": 24.0, "y": 20.0}, {"x": 15.0, "y": 13.0}, {"x": 17.0, "y": 13.0}, {"x": 24.0, "y": 21.0}, {"x": 22.0, "y": 21.0}, {"x": 20.0, "y": 16.0}, {"x": 20.0, "y": 14.0}, {"x": 18.0, "y": 14.0}, {"x": 13.0, "y": 13.0}, {"x": 12.0, "y": 7.0}, {"x": 27.0, "y": 22.0}, {"x": 24.0, "y": 21.0}, {"x": 23.0, "y": 17.0}, {"x": 15.0, "y": 13.0}, {"x": 15.0, "y": 9.0}, {"x": 11.0, "y": 7.0}, {"x": 27.0, "y": 23.0}, {"x": 22.0, "y": 15.0}, {"x": 28.0, "y": 23.0}, {"x": 27.0, "y": 22.0}, {"x": 10.0, "y": 8.0}, {"x": 21.0, "y": 21.0}, {"x": 26.0, "y": 23.0}, {"x": 17.0, "y": 14.0}, {"x": 4.0, "y": 3.0}, {"x": 21.0, "y": 19.0}, {"x": 18.0, "y": 15.0}, {"x": 17.0, "y": 11.0}, {"x": 18.0, "y": 15.0}, {"x": 8.0, "y": 4.0}, {"x": 21.0, "y": 17.0}, {"x": 16.0, "y": 14.0}, {"x": 23.0, "y": 22.0}, {"x": 17.0, "y": 16.0}, {"x": 15.0, "y": 14.0}, {"x": 13.0, "y": 12.0}, {"x": 19.0, "y": 16.0}, {"x": 15.0, "y": 10.0}, {"x": 18.0, "y": 13.0}, {"x": 16.0, "y": 13.0}, {"x": 21.0, "y": 18.0}, {"x": 24.0, "y": 22.0}, {"x": 23.0, "y": 19.0}, {"x": 19.0, "y": 15.0}, {"x": 21.0, "y": 21.0}, {"x": 28.0, "y": 21.0}, {"x": 21.0, "y": 16.0}, {"x": 14.0, "y": 9.0}, {"x": 22.0, "y": 20.0}, {"x": 19.0, "y": 17.0}, {"x": 23.0, "y": 23.0}, {"x": 12.0, "y": 10.0}, {"x": 24.0, "y": 22.0}, {"x": 9.0, "y": 8.0}, {"x": 15.0, "y": 13.0}, {"x": 27.0, "y": 27.0}, {"x": 27.0, "y": 27.0}, {"x": 24.0, "y": 22.0}, {"x": 20.0, "y": 19.0}, {"x": 23.0, "y": 22.0}];
+const container = document.getElementById("chart-0");
+const width = Math.min(820, container.clientWidth || 680);
+const plot = Plot.plot({
+  width, height: 380, marginLeft: 56,
+  x: {label: "Rd", grid: true},
+  y: {label: "Wd", grid: true},
+  marks: [
+    Plot.dot(data, {x: "x", y: "y", r: 3.5, fill: "#8B3A2E", fillOpacity: 0.55}),
+    Plot.linearRegressionY(data, {x: "x", y: "y", stroke: "#6B6B63", strokeDasharray: "3,3"}),
+    Plot.tip(data, Plot.pointer({x: "x", y: "y", title: d => `(${d.x}, ${d.y})`})),
+  ],
+});
+container.append(plot);
+
+</script>
+
+  
+  
+<figure class="chart-block">
+  <figcaption class="chart-title">9 of 110 Gdf values (8.2%) are statistical outliers (outside 1.5× IQR).</figcaption>
+  <div id="chart-1" class="obs-plot-container" role="img" aria-label="9 of 110 Gdf values (8.2%) are statistical outliers (outside 1.5× IQR)."></div>
+  <details class="chart-data"><summary>View underlying data</summary><table><thead><tr><th>Statistic</th><th>Value</th></tr></thead><tbody><tr><td>min</td><td class='tabular-nums'>1.8</td></tr><tr><td>median</td><td class='tabular-nums'>20.1</td></tr><tr><td>max</td><td class='tabular-nums'>55.9</td></tr><tr><td>count</td><td class='tabular-nums'>110</td></tr></tbody></table></details>
+</figure>
+<script type="module">
+import * as Plot from "https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6/+esm";
+
+const data = [20.3, 18.3, 29.2, 12.7, 11.4, 8.9, 22.1, 10.2, 15.5, 21.8, 47.0, 18.8, 45.5, 21.6, 19.3, 21.8, 14.0, 1.8, 24.1, 15.5, 25.4, 29.0, 18.0, 24.1, 16.8, 20.1, 6.4, 14.2, 30.2, 11.7, 10.7, 18.8, 18.0, 22.9, 12.7, 15.5, 16.5, 22.6, 5.1, 16.0, 15.7, 16.3, 13.0, 21.8, 30.0, 16.8, 21.6, 22.6, 8.9, 19.3, 7.1, 26.7, 14.0, 35.8, 10.2, 47.0, 30.7, 16.3, 22.6, 26.2, 18.3, 25.4, 17.8, 24.1, 14.7, 12.7, 20.6, 19.6, 21.6, 17.8, 24.4, 29.2, 12.4, 25.9, 21.8, 14.5, 39.6, 27.9, 10.9, 16.5, 10.2, 24.1, 23.1, 42.7, 20.3, 29.2, 15.7, 15.2, 22.4, 17.8, 23.4, 17.0, 32.8, 32.3, 20.8, 19.6, 12.7, 20.8, 31.5, 39.6, 21.1, 10.9, 9.4, 18.5, 55.9, 24.9, 42.7, 16.5, 21.6, 24.9];
+const container = document.getElementById("chart-1");
+const width = Math.min(820, container.clientWidth || 680);
+const plot = Plot.plot({
+  width, height: 320, marginLeft: 56,
+  x: {label: "Gdf"}, y: {label: "count", grid: true},
+  marks: [
+    Plot.rectY(data, Plot.binX({y: "count"}, {x: d => d, fill: "#8B3A2E", fillOpacity: 0.85})),
+    Plot.ruleY([0]),
+  ],
+});
+container.append(plot);
+
+</script>
+
+  
+
+  <div class="caveat"><strong>A caveat worth knowing:</strong> This is one now-closed station over 13 years, with a lot of missing detail, so it says little about Mayo's rainfall today. The data also doesn't explain what the indicator code means, and the sample shown is only 20 of 156 rows.</div>
+
+  <details class="source-method">
+    <summary>Source &amp; method</summary>
+    <p>Dataset on data.gov.ie: <a href="https://data.gov.ie/dataset/westport-hse-rainfall-data">https://data.gov.ie/dataset/westport-hse-rainfall-data</a></p>
+    <p>API endpoint used: <code>https://clidata.met.ie/cli/climate_data/webdatac/mly333.csv</code></p>
+    <p>Licence: Creative Commons Attribution 4.0</p>
+    <p>Selected automatically — interestingness score 65/100
+       (has a time dimension, multiple numeric fields, and/or a categorical breakdown;
+       see the project's scoring method for details).</p>
+    <p>Published 2026-12-21T14:23:51.629297+00:00.</p>
+  </details>
+
+  <hr>
+  <p class="meta">Generated automatically by Ireland Open Data Analyst — every quantitative claim above
+     was checked against a computed value before publishing.</p>
+</div>
+</body>
+</html>
