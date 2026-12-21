@@ -32,6 +32,18 @@ def spread_sample(df: pd.DataFrame, limit: int | None) -> pd.DataFrame:
     return df.iloc[positions]
 
 
+def mark_truncated(df: pd.DataFrame) -> pd.DataFrame:
+    """Flag a table cut off after its first rows. Its time axis covers only
+    wherever the cut fell (Dublin Bikes: 36 hours of a 3-month file), so the
+    profiler must not build a trend from it."""
+    df.attrs["head_truncated"] = True
+    return df
+
+
+def is_truncated(df: pd.DataFrame) -> bool:
+    return bool(df.attrs.get("head_truncated"))
+
+
 class Connector:
     shape = "base"
 

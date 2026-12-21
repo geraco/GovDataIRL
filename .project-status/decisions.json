@@ -129,7 +129,11 @@
       "affectedTasks": [
         "T014"
       ],
-      "raisedAt": "2026-10-03T15:04:26Z"
+      "raisedAt": "2026-10-03T15:04:26Z",
+      "status": "ANSWERED",
+      "answer": "Review the published reports",
+      "answeredAt": "2026-12-21T00:38:21Z",
+      "answeredBy": "gerry (decision card in the project thread)"
     }
   ]
 }

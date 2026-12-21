@@ -111,6 +111,10 @@ details.chart-data th, details.chart-data td { text-align: left; padding: 0.25em
   border-left: 3px solid var(--accent); padding: 0.6em 1em;
   background: color-mix(in srgb, var(--accent) 6%, transparent); margin: 2rem 0; font-size: 0.95rem;
 }
+.correction {
+  border: 1px solid var(--rule); border-left: 3px solid var(--fg); padding: 0.6em 1em;
+  margin: 1rem 0 1.5rem; font-size: 0.9rem;
+}
 details.source-method { margin-top: 2rem; font-size: 0.9rem; color: var(--muted); }
 details.source-method summary { cursor: pointer; color: var(--fg); font-weight: 600; }
 hr { border: none; border-top: 1px solid var(--rule); margin: 2.5rem 0; }
@@ -149,25 +153,21 @@ details.chart-data { overflow-x: auto; }
     &middot; dataset listing last updated 2024-03-06T13:50:58.257372
   </p>
 
-  <p class="headline">Steers are Ireland's biggest beef category, about 27% ahead of heifers, and average weekly kill numbers per category rose 18% from 2019 to 2023.</p>
+  <p class="headline">Steers are Ireland's biggest beef category, 37% ahead of heifers.</p>
 
   
-  <div class="why-it-matters">
-    <div class="kicker">Why this matters</div>
-    <p>I didn't run a search, so this draws only on what the dataset covers. Beef kill figures show how many cattle go to Irish processors each week, split by category such as steers and heifers. They matter because they track the scale of a sector that supports many farm incomes, and they shape debates on herd size, prices and exports.</p>
-    
-  </div>
+  <div class="correction"><strong>Correction:</strong> This report was corrected on 21 December 2026. An earlier version said steers were 27% ahead of heifers; the correct figure is 37% more. It also measured an 18% rise from 2019, which is a single week of data, and its 'Why this matters' note described the writing process instead of the topic, so it was removed. The corrections were made and checked by hand against the source data, not by the automated pipeline.</div>
+  
+
   
 
   <ul class="observations">
     
-    <li>Steers (category C) lead with 2,373,415 animals in total. That is 27% more than heifers (category E), the runner-up, at 1,734,314.</li>
+    <li>Steers (category C) lead with 2,373,415 animals in total. That is 37% more than heifers (category E), the runner-up, at 1,734,314.</li>
     
-    <li>The average weekly count per animal type and grade rose 18%, from about 4,077 in 2019 to about 4,797 in 2023.</li>
+    <li>Across the four full years, the average weekly count per animal type and grade was about 4,863 in 2020, 4,635 in 2021, 5,001 in 2022 and 4,797 in 2023.</li>
     
-    <li>The sharpest jump was 19% in 2020, when the average rose from about 4,077 to about 4,863.</li>
-    
-    <li>The average peaked at about 5,001 in 2022. It then fell 4% in 2023 to about 4,797.</li>
+    <li>The average peaked at about 5,001 in 2022, about 3% above 2020.</li>
     
     <li>Counts per row vary hugely. The median is 2,812 and the maximum is 19,482, because small categories like veal sit alongside large ones like steers and cows.</li>
     
@@ -176,8 +176,8 @@ details.chart-data { overflow-x: auto; }
   
   
 <figure class="chart-block">
-  <figcaption class="chart-title">By total Number, 'C' leads all Classification Cateogory categories with 2373415, 27% ahead of runner-up 'E' (1734314).</figcaption>
-  <div id="chart-0" class="obs-plot-container" role="img" aria-label="By total Number, 'C' leads all Classification Cateogory categories with 2373415, 27% ahead of runner-up 'E' (1734314)."></div>
+  <figcaption class="chart-title">By total Number, 'C' leads all Classification Cateogory categories with 2373415, 37% more than the runner-up 'E' (1734314).</figcaption>
+  <div id="chart-0" class="obs-plot-container" role="img" aria-label="By total Number, 'C' leads all Classification Cateogory categories with 2373415, 37% more than the runner-up 'E' (1734314)."></div>
   <details class="chart-data"><summary>View underlying data</summary><table><thead><tr><th>Category</th><th>Value</th></tr></thead><tbody><tr><td>C</td><td class='tabular-nums'>2373415.0</td></tr><tr><td>E</td><td class='tabular-nums'>1734314.0</td></tr><tr><td>D</td><td class='tabular-nums'>1317773.0</td></tr><tr><td>A</td><td class='tabular-nums'>469412.0</td></tr><tr><td>V</td><td class='tabular-nums'>106726.0</td></tr><tr><td>B</td><td class='tabular-nums'>99627.0</td></tr><tr><td>Z</td><td class='tabular-nums'>6141.0</td></tr></tbody></table></details>
 </figure>
 <script type="module">
@@ -203,8 +203,8 @@ container.append(plot);
   
   
 <figure class="chart-block">
-  <figcaption class="chart-title">The sharpest period-over-period move in Number was +19% at 2020-12-31.</figcaption>
-  <div id="chart-1" class="obs-plot-container" role="img" aria-label="The sharpest period-over-period move in Number was +19% at 2020-12-31."></div>
+  <figcaption class="chart-title">Average count per category row by year. The 2019 point is a single week (data starts 30 Dec 2019).</figcaption>
+  <div id="chart-1" class="obs-plot-container" role="img" aria-label="Average count per category row by year. The 2019 point is a single week (data starts 30 Dec 2019)."></div>
   <details class="chart-data"><summary>View underlying data</summary><table><thead><tr><th>Period</th><th>Number</th></tr></thead><tbody><tr><td>2019-12-31</td><td class='tabular-nums'>4077.4286</td></tr><tr><td>2020-12-31</td><td class='tabular-nums'>4863.022</td></tr><tr><td>2021-12-31</td><td class='tabular-nums'>4634.9643</td></tr><tr><td>2022-12-31</td><td class='tabular-nums'>5001.3489</td></tr><tr><td>2023-12-31</td><td class='tabular-nums'>4797.0539</td></tr></tbody></table></details>
 </figure>
 <script type="module">
@@ -232,7 +232,7 @@ container.append(plot);
 
   
 
-  <div class="caveat"><strong>A caveat worth knowing:</strong> The yearly figures are averages of weekly counts per category. They are not national annual totals. The 2019 and 2023 periods cover only part of those years (data runs from 30 Dec 2019 to 6 Dec 2023), so the comparisons are approximate.</div>
+  <div class="caveat"><strong>A caveat worth knowing:</strong> The yearly figures are averages of weekly counts per animal category and grade, not national weekly or annual totals. The data runs from 30 December 2019 to 6 December 2023, so the 2019 figure is a single week and 2023 is not a full year.</div>
 
   <details class="source-method">
     <summary>Source &amp; method</summary>

@@ -336,7 +336,7 @@
       "id": "T014",
       "title": "Manually reviewed backlog of early reports before unattended running",
       "phaseId": "P7",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "objective": "Manually reviewed backlog of early reports before unattended running.",
       "acceptanceCriteria": [
         {
@@ -345,11 +345,19 @@
           "met": false
         }
       ],
-      "dependsOn": [],
-      "relatedFiles": [],
+      "dependsOn": [
+        "T021"
+      ],
+      "relatedFiles": [
+        "reviews/2026-12-21-early-reports.md",
+        "scripts/correct_reports_2026_12_21.py",
+        "scripts/rerender_report.py",
+        "rendering/templates/report.html",
+        "docs/reports/"
+      ],
       "requirementIds": [],
       "createdAt": "2026-08-10T09:32:25Z",
-      "notes": "No evidence found. The first automated bot publish is dated well inside the first day of the repository. See DR-001."
+      "notes": "DR-001 answered 2026-12-21: gerry chose to review the published reports. Claude reviewed all 14 against source data (reviews/2026-12-21-early-reports.md): 7 reports have false or misleading headlines (Dublin Bikes x2, bathing water x2, Moby x2, pedestrian counters 2026-10-18), every ranking chart misstates the '% ahead' gap, and two reports publish the AI's working notes. AC1 is not met until gerry signs off the review and decides what happens to the flawed reports. 2026-12-21: gerry asked for the reports and the bugs behind them to be fixed. Bugs fixed under T021. 13 reports corrected by scripts/correct_reports_2026_12_21.py with a visible correction note each; Cork needed no change. Bathing pagination confirmed via the EPA API (243 records, 50 per page)."
     },
     {
       "id": "T015",
@@ -590,6 +598,60 @@
       "requirementIds": [],
       "completedAt": "2026-12-20T19:31:45Z",
       "notes": "Also added: each run re-probes the 60 stalest packages (STALE_REPROBE_SIZE) so earlier wrong scores are corrected. Scratch refresh: SPQ20 re-scored from 80 to 50; eligible packages 98 across 14 publishers; 400 picks hit 85 datasets. Not changed: the already-published SPQ20 report remains on the site."
+    },
+    {
+      "id": "T021",
+      "title": "Fix the code bugs behind the errors in the early-report review",
+      "phaseId": "P7",
+      "status": "COMPLETE",
+      "objective": "Fix the deterministic bugs that let false findings reach published reports (reviews/2026-12-21-early-reports.md).",
+      "acceptanceCriteria": [
+        {
+          "id": "AC1",
+          "text": "Ranking insights state the leader's lead relative to the runner-up",
+          "met": true,
+          "evidence": "profiling/insights.py _lead_phrase: 2,373,415 vs 1,734,314 gives '37% more than the', 597,838 vs 5,520 gives '108.3 times the'; tests/test_report_review_fixes.py"
+        },
+        {
+          "id": "AC2",
+          "text": "No outlier insight on coordinate, ID or calendar columns; outlier and concentration shares use the column's non-null count",
+          "met": true,
+          "evidence": "detect_insights filters with non_date_like_columns; profiler records non_null_count; tests cover the eco-counter shape (47 of 86)"
+        },
+        {
+          "id": "AC3",
+          "text": "The generic JSON connector follows next-page links and refuses a fragment of a declared total",
+          "met": true,
+          "evidence": "connectors/generic_json.py fetch_all_records; EPA locations API checked live on 2026-12-21: count 243, 50 per page, HAL _links.next"
+        },
+        {
+          "id": "AC4",
+          "text": "A table cut off at the row cap is flagged, gets no time series or data-period label, and a cut-off datastore CSV is read from the file instead",
+          "met": true,
+          "evidence": "datastore asks for limit+1 and calls mark_truncated; profiler sets truncated and truncation_note; connectors.fetch falls back to the CSV connector for full reads only; tests replay the Dublin Bikes shape"
+        },
+        {
+          "id": "AC5",
+          "text": "A 'Why this matters' note that describes the search or speaks in the first person is dropped",
+          "met": true,
+          "evidence": "analyst/pass_context.is_publishable_note rejects exactly the 2 of 14 stored notes that leaked; prompt also forbids it"
+        }
+      ],
+      "dependsOn": [],
+      "relatedFiles": [
+        "profiling/insights.py",
+        "profiling/profiler.py",
+        "connectors/generic_json.py",
+        "connectors/datastore.py",
+        "connectors/base.py",
+        "connectors/__init__.py",
+        "analyst/pass_context.py",
+        "tests/test_report_review_fixes.py"
+      ],
+      "requirementIds": [],
+      "createdAt": "2026-12-21T00:48:11Z",
+      "completedAt": "2026-12-21T00:48:11Z",
+      "notes": "Also fixed: boolean columns crashed the profiler's IQR step (Moby IsEBike read from CSV), and data_period_label used admin timestamps such as last_updated. 80 tests pass (pytest). No test-results.json writer exists in the project, so none was written."
     },
     {
       "id": "T020",

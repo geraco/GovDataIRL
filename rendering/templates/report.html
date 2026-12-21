@@ -26,6 +26,10 @@
 
   <p class="headline">{{ report.narrative.headline }}</p>
 
+  {% if report.narrative.correction %}
+  <div class="correction"><strong>Correction:</strong> {{ report.narrative.correction }}</div>
+  {% endif %}
+
   {% if report.narrative.why_it_matters %}
   <div class="why-it-matters">
     <div class="kicker">Why this matters</div>

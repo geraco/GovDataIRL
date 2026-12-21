@@ -18,13 +18,18 @@ def detect_insights(df, profile: dict) -> list[dict]:
     if ts and ts.get("values"):
         insights.extend(_trend_insights(ts))
 
+    # Outliers in a coordinate, ID or calendar column are not findings: a city's
+    # longitudes cluster so tightly that every suburb is "outside 1.5x IQR", and a
+    # swapped lat/lon pair is a data-entry slip (real bugs: Moby, eco-counters).
+    outlier_measures = set(non_date_like_columns(list(profile["columns"].keys())))
     for col, info in profile["columns"].items():
         if info.get("detected_type") == "categorical" and info.get("top_values"):
-            insight = _concentration_insight(col, info, profile["row_count"])
+            insight = _concentration_insight(col, info, info.get("non_null_count", profile["row_count"]))
             if insight:
                 insights.append(insight)
-        if info.get("outlier_count"):
-            insight = _outlier_insight(col, info, profile["row_count"])
+        if info.get("outlier_count") and col in outlier_measures:
+            non_null = info.get("non_null_count", profile["row_count"])
+            insight = _outlier_insight(col, info, non_null)
             if insight:
                 insights.append(insight)
 
@@ -111,6 +116,8 @@ def _concentration_insight(col: str, info: dict, row_count: int) -> dict | None:
 
 
 def _outlier_insight(col: str, info: dict, row_count: int) -> dict | None:
+    """row_count is the column's non-null count: 28 outliers among 86 values is
+    33%, not the 21% you get by dividing by every row in the table."""
     n = info["outlier_count"]
     if not n or row_count == 0:
         return None
@@ -157,15 +164,17 @@ def _ranking_insights(df, profile: dict) -> list[dict]:
             continue
         if len(agg) < 2 or agg.iloc[0] <= 0:
             continue
-        gap_pct = (agg.iloc[0] - agg.iloc[1]) / agg.iloc[0] * 100
+        leader, runner_up = agg.iloc[0], agg.iloc[1]
+        # Ranking weight: how much of the leader the runner-up falls short by (0-100).
+        gap_share = (leader - runner_up) / leader * 100
         value_label, cat_label = humanize_label(value_col), humanize_label(cat_col)
         out.append({
             "category": "ranking", "field": f"{cat_col}__{value_col}",
-            "magnitude": gap_pct * 0.8,
+            "magnitude": gap_share * 0.8,
             "description": (
                 f"By total {value_label}, '{agg.index[0]}' leads all {cat_label} categories "
-                f"with {round(agg.iloc[0], 1)}, {round(gap_pct)}% ahead of runner-up '{agg.index[1]}' "
-                f"({round(agg.iloc[1], 1)})."
+                f"with {round(leader, 1)}, {_lead_phrase(leader, runner_up)} runner-up '{agg.index[1]}' "
+                f"({round(runner_up, 1)})."
             ),
             "chart_data": {
                 "labels": [str(k) for k in agg.head(8).index], "values": [round(float(v), 3) for v in agg.head(8).values],
@@ -173,3 +182,17 @@ def _ranking_insights(df, profile: dict) -> list[dict]:
             },
         })
     return out
+
+
+def _lead_phrase(leader: float, runner_up: float) -> str:
+    """How far the leader is ahead, measured against the runner-up:
+    2,373,415 vs 1,734,314 is "37% more than", not the 27% the runner-up
+    falls short by. Past double, a multiple reads better than a percentage."""
+    if runner_up < 0:
+        return f"{round(leader - runner_up, 1)} more than the"
+    if runner_up == 0:
+        return "with nothing recorded for the"
+    ratio = leader / runner_up
+    if ratio >= 2:
+        return f"{ratio:.1f} times the"
+    return f"{round((ratio - 1) * 100)}% more than the"
