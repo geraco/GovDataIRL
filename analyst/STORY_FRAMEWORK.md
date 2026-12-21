@@ -70,4 +70,4 @@ corrects with a small rewrite where it can, and strips what it can't fix.
 - A stripped headline fails the candidate (`HeadlineRejected`), and `run.py`
   re-rolls. It used to publish the unchecked original.
 - A stripped standfirst is dropped; the page shows the headline alone.
-- Checks match by exact text first, then by field and position, so a check whose quote drifts slightly still applies.
+- Pass C gives one check per item. If it checks sentence by sentence anyway, every verdict applies: a stripped sentence strips the item, and a sentence correction is spliced in. A check whose quote drifts slightly still applies by field and position.

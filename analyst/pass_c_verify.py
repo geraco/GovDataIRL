@@ -17,11 +17,13 @@ correlations). The profile and insights are ground truth. The draft's
 "angle" is the writer's own summary of the story; it is not published, but
 use it to judge whether the story as a whole holds up.
 
-Check every published sentence: the headline, the standfirst, each
-observation and the caveat. Give one check per sentence, with its field and,
-for observations, its 0-based index.
+Check every published item: the headline, the standfirst, each observation
+and the caveat. Give exactly one check per item, even when the item has two
+sentences: quote the whole item as original_text, give its field and, for
+observations, its 0-based index. A correction replaces the whole item, so
+corrected_text must be the complete item with only the faulty part fixed.
 
-A sentence passes only if every claim in it holds:
+An item passes only if every claim in every sentence of it holds:
 - Numbers: each one is present in the profile or insights, or is simple
   arithmetic on them (a ratio, a share, a difference, "one in N", a
   division by days or weeks) that you have redone and that comes out right
@@ -41,10 +43,10 @@ A sentence passes only if every claim in it holds:
 Verdicts:
 - pass: every claim holds.
 - corrected: a number, direction, cause, scope or tone problem that can be
-  fixed by a small rewrite. Give the corrected sentence, keeping the
+  fixed by a small rewrite. Give the corrected item, keeping the
   writer's voice and using true values from the profile. Prefer this to
   strip when the sentence's core claim is true.
-- strip: the sentence's core claim is fabricated or unsupported and can't be
+- strip: the item's core claim is fabricated or unsupported and can't be
   fixed without inventing something. Do not invent a fix."""
 
 SCHEMA = {
@@ -69,6 +71,8 @@ SCHEMA = {
     "required": ["checks"],
 }
 
+MIN_SENTENCE_QUOTE = 12  # shorter quotes are fragments, too likely to match by chance
+
 # Published fields; "angle" is editorial metadata and is never printed.
 _PUBLISHED_FIELDS = ("headline", "standfirst", "observations", "caveat")
 
@@ -90,39 +94,54 @@ class HeadlineRejected(RuntimeError):
 
 def apply_verification(narrative: dict, verification: dict) -> dict:
     """Auto-correct or strip claims per Pass C verdicts. Never publishes an
-    open/unresolved flag (spec §10) — 'strip' removes the sentence outright.
+    open/unresolved flag (spec §10) — 'strip' removes the item outright.
 
-    Checks are matched by exact text first, then by field (and index, for
-    observations), so a check whose quoted text drifts slightly still applies."""
-    by_text = {c["original_text"]: c for c in verification["checks"]}
-    by_position = {}
-    for c in verification["checks"]:
-        if c["field"] == "observation":
-            if isinstance(c.get("index"), int):
-                by_position[("observation", c["index"])] = c
-        else:
-            by_position.setdefault((c["field"], None), c)
+    Pass C is asked for one check per item, quoting the whole item. A check is
+    applied to an item when it quotes the item exactly, quotes one sentence of
+    it, or (failing both) sits at the item's field and position with a quote
+    that matches no other item. When several checks land on one item, a strip
+    wins, and sentence-level corrections are spliced into the item; a
+    correction that can't be placed strips the item rather than publish an
+    unchecked or truncated version."""
+    checks = verification["checks"]
+    published = [narrative["headline"], narrative.get("standfirst"), narrative["caveat"],
+                 *narrative["observations"]]
+    published = [p for p in published if p]
 
-    published = {narrative["headline"], narrative.get("standfirst"), narrative["caveat"],
-                 *narrative["observations"]}
+    def quotes_part_of(c: dict, text: str) -> bool:
+        quote = (c["original_text"] or "").strip()
+        if quote == text:
+            return True
+        # A quoted sentence of this item; not a short fragment, and not
+        # another item of the draft that happens to appear inside this one.
+        return len(quote) >= MIN_SENTENCE_QUOTE and quote in text and quote not in published
 
-    def check_for(field: str, index: int | None, text: str):
-        if text in by_text:
-            return by_text[text]
-        # No exact quote: fall back to the check at this position, unless that
-        # check quotes a different sentence of the draft exactly.
-        check = by_position.get((field, index))
-        if check is not None and check["original_text"] not in published:
-            return check
-        return None
+    def checks_for(field: str, index: int | None, text: str) -> list[dict]:
+        found = [c for c in checks if quotes_part_of(c, text)]
+        if found:
+            return found
+        for c in checks:
+            same_place = c["field"] == field and (field != "observation" or c.get("index") == index)
+            if same_place and (c["original_text"] or "").strip() not in published:
+                return [c]
+        return []
 
     def resolve(field: str, text: str, index: int | None = None) -> str | None:
-        check = check_for(field, index, text)
-        if check is None or check["verdict"] == "pass":
-            return text
-        if check["verdict"] == "corrected":
-            return check.get("corrected_text") or text
-        return None  # strip
+        found = checks_for(field, index, text)
+        if any(c["verdict"] == "strip" for c in found):
+            return None
+        result = text
+        for c in found:
+            if c["verdict"] != "corrected" or not c.get("corrected_text"):
+                continue
+            quote = c["original_text"].strip()
+            if quote == text or quote not in result:
+                if len(found) > 1:
+                    return None   # can't tell how to combine a whole-item rewrite with others
+                result = c["corrected_text"]
+            else:
+                result = result.replace(quote, c["corrected_text"].strip(), 1)
+        return result
 
     result = {k: v for k, v in narrative.items() if k not in _PUBLISHED_FIELDS}
 

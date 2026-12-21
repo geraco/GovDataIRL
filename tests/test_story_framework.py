@@ -142,6 +142,44 @@ def test_an_exact_text_match_wins_over_a_wrong_index():
     assert result["observations"] == [DRAFT["observations"][0], DRAFT["observations"][1], "Cows come third."]
 
 
+# Two-sentence items: Pass C is asked for one check per item, but if it checks
+# sentence by sentence, every verdict must still apply (Codex review on PR #5).
+TWO = dict(DRAFT, standfirst="Steers led with 2,373,415 animals. That was because of exports.")
+
+
+def test_a_stripped_second_sentence_strips_the_whole_standfirst():
+    v = _all_pass(TWO)
+    v["checks"][1] = _check("standfirst", "Steers led with 2,373,415 animals.")
+    v["checks"].append(_check("standfirst", "That was because of exports.", "strip"))
+    assert "standfirst" not in apply_verification(TWO, v)
+
+
+def test_a_sentence_level_correction_is_spliced_into_the_item():
+    v = _all_pass(TWO)
+    v["checks"][1] = _check("standfirst", "Steers led with 2,373,415 animals.")
+    v["checks"].append(_check("standfirst", "That was because of exports.", "corrected",
+                              corrected="The figures don't say why."))
+    assert apply_verification(TWO, v)["standfirst"] == "Steers led with 2,373,415 animals. The figures don't say why."
+
+
+def test_a_whole_item_correction_replaces_it():
+    v = _all_pass(TWO)
+    v["checks"][1] = _check("standfirst", TWO["standfirst"], "corrected", corrected="Steers led with 2,373,415 animals.")
+    assert apply_verification(TWO, v)["standfirst"] == "Steers led with 2,373,415 animals."
+
+
+def test_a_stripped_sentence_inside_a_beat_strips_the_beat():
+    draft = dict(DRAFT, observations=["Steers lead: 2.37 million. Exports drove it.", "Heifers: 1.73 million.", "Cows are third."])
+    v = _all_pass(draft)
+    v["checks"].append(_check("observation", "Exports drove it.", "strip", index=0))
+    v["checks"][3] = _check("observation", "Steers lead: 2.37 million.", index=0)
+    assert apply_verification(draft, v)["observations"] == ["Heifers: 1.73 million.", "Cows are third."]
+
+
+def test_the_prompt_asks_for_one_check_per_item():
+    assert "exactly one check per item" in pass_c_verify.SYSTEM_PROMPT
+
+
 # --- The page ----------------------------------------------------------------
 
 def _render(narrative):
