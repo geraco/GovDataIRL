@@ -1,7 +1,9 @@
 """Universal connector layer — detects resource shape, dispatches to the
 matching strategy. See §3.2 / §5.2 of the spec."""
+from config import ROW_CAP
+
 from .arcgis import ArcGISConnector
-from .base import NotNarrable
+from .base import NotNarrable, is_truncated
 from .csv_connector import CsvConnector
 from .datastore import DataStoreConnector
 from .generic_json import GenericJSONConnector
@@ -45,13 +47,23 @@ def fetch(resource: dict, package: dict, **kwargs):
     if connector is None:
         raise NotNarrable(f"shape '{shape}' has no connector (v1 skips WFS/unknown)")
     try:
-        return connector.fetch(resource, package, **kwargs)
+        df, notes = connector.fetch(resource, package, **kwargs)
     except NotNarrable:
         # A CSV with datastore_active=true but a dead /datastore/dump endpoint (common on
         # other publishers' CKAN hosts) is still a CSV file: read the file itself.
         if shape == "datastore" and _looks_like_csv(resource):
             return CONNECTORS["csv"].fetch(resource, package, **kwargs)
         raise
+    # A datastore dump cut off at the row cap is the first rows only. The CSV
+    # file behind it can be sampled evenly across the whole table instead.
+    # Probing asks for a handful of rows on purpose, so leave its slices alone.
+    full_read = kwargs.get("limit", ROW_CAP) >= ROW_CAP
+    if shape == "datastore" and full_read and is_truncated(df) and _looks_like_csv(resource):
+        try:
+            return CONNECTORS["csv"].fetch(resource, package, **kwargs)
+        except NotNarrable:
+            pass
+    return df, notes
 
 
 def _looks_like_csv(resource: dict) -> bool:
