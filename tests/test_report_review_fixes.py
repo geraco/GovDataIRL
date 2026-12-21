@@ -261,3 +261,23 @@ def test_corrections_apply_to_every_listed_report_and_remove_the_errors():
                           "search results", "I didn't run a search", "of 515 values"):
                 assert wrong not in text, (slug, wrong)
             assert is_publishable_note(result["narrative"].get("why_it_matters") or "ok"), slug
+
+
+def test_negative_runner_up_is_not_called_missing():
+    assert _lead_phrase(10, -5) == "15 more than the"
+    assert _lead_phrase(10, 0) == "with nothing recorded for the"
+
+
+def test_paging_that_stops_at_the_cap_flags_the_table(monkeypatch):
+    # 30 records in pages of 5 with a cap of 20: paging stops exactly at the cap.
+    get, _ = _paged_api(total=30, per_page=5, declare_total=False)
+    monkeypatch.setattr(generic_json.httpx, "get", get)
+    records, more = generic_json.fetch_all_records("https://x.ie/api/items", row_cap=20)
+    assert len(records) == 20 and more
+
+
+def test_paging_that_ends_at_the_cap_is_complete(monkeypatch):
+    get, _ = _paged_api(total=20, per_page=5)
+    monkeypatch.setattr(generic_json.httpx, "get", get)
+    records, more = generic_json.fetch_all_records("https://x.ie/api/items", row_cap=20)
+    assert len(records) == 20 and not more
