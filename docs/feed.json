@@ -3,6 +3,13 @@
   "title": "Ireland Open Data Analyst",
   "items": [
     {
+      "id": "b286e112f83748e8aed907b7be3272a0",
+      "title": "At Castlebridge-Ballybogganlower, wetter months are mostly driven by more rainy days, not just heavier downpours: the number of \"wet days\" tracks total monthly rainfall closely.",
+      "summary": "At Castlebridge-Ballybogganlower, wetter months are mostly driven by more rainy days, not just heavier downpours: the number of \"wet days\" tracks total monthly rainfall closely.",
+      "url": "reports/2026-12-25-castlebridge-ballybogganlower-rainfall-data.html",
+      "date_published": "2026-12-25T13:23:05.808129+00:00"
+    },
+    {
       "id": "63cb4418783442a480e443b0b66c024f",
       "title": "The average graduate count per record appears to fall 82% between 2010 and 2022, but this is mostly an artefact of how the table is built: recent graduation years have had little time to accumulate follow-up years.",
       "summary": "The average graduate count per record appears to fall 82% between 2010 and 2022, but this is mostly an artefact of how the table is built: recent graduation years have had little time to accumulate follow-up years.",
