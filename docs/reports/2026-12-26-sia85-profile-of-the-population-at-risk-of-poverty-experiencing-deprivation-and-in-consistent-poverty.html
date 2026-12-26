@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title> — Ireland Open Data Analyst</title>
+<link rel="icon" href="../brand/favicon.png">
+<style>
+@font-face { font-family: Inter; src: url("../brand/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root {
+  --bg: #fbf8ef;
+  --fg: #1d1b19;
+  --muted: #504e47;
+  --rule: #c6bdab;
+  --accent: #b83410;
+  --gold: #ffcf47;
+}
+* { box-sizing: border-box; }
+body {
+  width: min(1210px, 89%); margin: auto;
+  background: var(--bg); color: var(--fg);
+  font: 1rem/1.6 Inter, sans-serif;
+}
+a { color: var(--accent); }
+button, select { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0; }
+.mast, nav, .actions, #reports { display: flex; align-items: center; gap: 1.5rem; }
+.mast { justify-content: space-between; padding: 24px 0; border-bottom: 2px solid; }
+.mast a, .actions { color: inherit; font-size: .95rem; font-weight: 640; text-decoration: none; }
+.mast .brand { font: 850 2.2rem/1 Inter, sans-serif; letter-spacing: -.06em; }
+.brand span, em, .mast a:hover, #run-now-btn:hover { color: var(--accent); }
+nav a:last-child { padding: 7px 18px; border: 2px solid; border-radius: 32px; }
+h1, h2 { font: 400 clamp(42px,5.57vw,76px)/1.04 Georgia,serif; letter-spacing: -.048em; margin: 0; }
+.kicker { font: bold .8rem/1.5 monospace; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 20px; }
+.kicker:before { content: ""; display: inline-block; width: .78em; height: .78em; margin-right: .75em; border-radius: 50%; background: var(--accent); }
+.hero { display: grid; grid-template-columns: 59% 41%; align-items: center; padding: clamp(40px,4vw,64px) 0; }
+.hero p { max-width: 32rem; font-size: clamp(17px,1.42vw,20px); line-height: 1.5; margin: 24px 0; }
+.browse { background: var(--gold); color: inherit; border: 2px solid; box-shadow: 3px 3px; border-radius: 30px; text-decoration: none; padding: 11px 22px; }
+.browse:hover { transform: translateY(-2px); }
+#run-now-btn { border-bottom: 2px solid var(--accent); }
+#run-now-btn:disabled { opacity: .6; cursor: wait; }
+.stamp, #run-now-status { margin-top: 16px; font: .78rem monospace; color: var(--muted); }
+#run-now-status:empty { display: none; }
+
+/* ProVibed portrait and caption */
+.face { position:relative; isolation:isolate; padding:12% 12% 10%; transform:rotate(5deg); background:none; border:0; color:inherit; cursor:pointer; min-width:0 }
+.face:before { content:""; position:absolute; inset:10% 6% 6%; background:var(--gold) radial-gradient(#0002 .8px,transparent 1px) 0 0/5px 5px; border:2px solid; border-radius:50%; z-index:-1 }
+.face img { display:block; width:100%; height:auto; transform:rotate(-12deg) }
+.face:hover img { transform:rotate(-5deg) translateY(-5px) }
+.quote { position:absolute; bottom:1%; right:1%; background:white; border:2px solid; box-shadow:3px 4px; transform:rotate(-10deg); padding:9px 16px; font:bold italic clamp(15px,1.6vw,22px) Georgia,serif; max-width:96% }
+.quote:after { content:""; position:absolute; left:25%; top:-10px; width:15px; height:15px; background:white; border-left:2px solid; border-top:2px solid; transform:skew(22deg) rotate(45deg) }
+
+#reports { border-top: 2px solid; padding: 26px 0; gap: 12px; flex-wrap: wrap; }
+h2 { font-size: clamp(38px,4vw,60px); margin-right: auto; }
+select { border: 1px solid; padding: 9px 14px; border-radius: 24px; font-size: .9rem; max-width: 34%; text-overflow: ellipsis; }
+.archive-list { padding-bottom: 4rem; }
+.archive-item { position: relative; border-top: 1px solid var(--rule); padding: 26px 6% 26px 0; }
+.archive-item a.title { display: block; max-width: 55ch; font: clamp(23px,2.25vw,34px)/1.17 Georgia,serif; letter-spacing: -.025em; color: inherit; text-decoration: none; }
+.title:after { content: "↗"; position: absolute; top: 26px; right: 0; color: var(--accent); }
+.archive-item .row { display: flex; gap: 8px 18px; align-items: center; flex-wrap: wrap; margin-top: 14px; font: .8rem/1.4 monospace; color: var(--muted); }
+.pub-badge { font: 650 .85rem Inter,sans-serif; }
+.archive-item a.title:hover { color: var(--accent); }
+.conf-dots { display: flex; gap: 2px; align-items: center; }
+.conf-dots .dot { width: 6px; height: 6px; border-radius: 1px; display: inline-block; background: var(--rule); }
+.conf-dots .dot.on { background: var(--accent); }
+.freshness { font-weight: 500; }
+.freshness.fresh { color: #3A7A5E; }
+.freshness.aging { color: #845908; }
+.freshness.stale { color: var(--accent); }
+
+/* ---- report page ---- */
+.report-wrap { overflow-wrap: anywhere; max-width: 720px; margin: auto; padding: 3rem 0 5rem; }
+.report-wrap h1 { font-size: clamp(2rem,4vw,3.4rem); margin: 0.2em 0 0.4em; }
+.report-wrap .headline { font-size: 1.4rem; color: var(--accent); margin: 1.2em 0 0.6em; }
+.meta { color: var(--muted); font-size: 0.9rem; }
+.meta a { color: var(--muted); }
+.badge {
+  display: inline-block; border: 1px solid var(--rule); border-radius: 999px;
+  padding: 0.15em 0.7em; font-size: 0.8rem; color: var(--muted);
+}
+.badge.data-period { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.observations { padding-left: 1.2em; }
+.observations li { margin: 0.6em 0; }
+
+.why-it-matters {
+  margin: 1.5rem 0; padding: 1rem 1.25rem;
+  background: color-mix(in srgb, var(--accent) 4%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent); border-radius: 4px;
+}
+.why-it-matters .kicker { margin-bottom: 0.4rem; }
+.why-it-matters p { margin: 0; font-size: 0.95rem; }
+.why-it-matters .sources { margin-top: 0.6rem; font-size: 0.8rem; color: var(--muted); }
+.why-it-matters .sources a { color: var(--muted); }
+
+/* ---- Observable Plot chart embeds ---- */
+.chart-block {
+  width: 100%; margin: 2.25rem calc(-1 * (100vw - 680px) / 2 + 1.25rem) 2.25rem 0;
+  max-width: none; padding: 0;
+}
+@media (max-width: 760px) { .chart-block { margin: 2.25rem 0; } }
+.chart-title {
+  font-family: "Source Serif 4", Georgia, serif; font-weight: 600; font-size: 1.05rem;
+  margin: 0 0 0.75rem; color: var(--fg);
+}
+.obs-plot-container { min-height: 60px; }
+.obs-plot-container svg { max-width: 100%; height: auto; }
+details.chart-data { margin-top: 0.5rem; font-size: 0.85rem; color: var(--muted); }
+details.chart-data summary { cursor: pointer; }
+details.chart-data table { border-collapse: collapse; margin-top: 0.5rem; font-size: 0.85rem; }
+details.chart-data th, details.chart-data td { text-align: left; padding: 0.25em 0.9em 0.25em 0; border-bottom: 1px solid var(--rule); }
+.caveat {
+  border-left: 3px solid var(--accent); padding: 0.6em 1em;
+  background: color-mix(in srgb, var(--accent) 6%, transparent); margin: 2rem 0; font-size: 0.95rem;
+}
+.correction {
+  border: 1px solid var(--rule); border-left: 3px solid var(--fg); padding: 0.6em 1em;
+  margin: 1rem 0 1.5rem; font-size: 0.9rem;
+}
+details.source-method { margin-top: 2rem; font-size: 0.9rem; color: var(--muted); }
+details.source-method summary { cursor: pointer; color: var(--fg); font-weight: 600; }
+hr { border: none; border-top: 1px solid var(--rule); margin: 2.5rem 0; }
+.tabular-nums { font-variant-numeric: tabular-nums; }
+details.chart-data { overflow-x: auto; }
+@media (max-width: 760px) {
+  .mast { padding: 18px 0; }
+  .mast .brand { font-size: 1.75rem; }
+  nav, .mast { gap: 12px; }
+  .mast nav a { font-size: .8rem; }
+  nav a:last-child { padding: 4px 8px; }
+  .hero { grid-template-columns: 1fr; padding: 34px 0; }
+  .face { width: min(76%,320px); margin: 16px auto 0; }
+  .hero h1 { font-size: 10vw; }
+  .hero p { margin: 16px 0 22px; }
+  .actions { gap: 16px; }
+  .browse { padding: 10px 15px; }
+  h2 { width: 100%; }
+  select { flex: 1; min-width: 0; max-width: none; padding: 8px; }
+  .archive-item { padding-right: 0; }
+  .title:after { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="mast"><a class="brand" href="https://provibed.org/">ProVibed<span>.</span></a>
+  <a href="../index.html">← All reports</a>
+</header>
+<div class="report-wrap">
+  <div class="kicker">Ireland Open Data Analyst</div>
+  <h1>SIA85 - Profile of the Population at Risk of Poverty, Experiencing Deprivation and in Consistent Poverty</h1>
+  <p class="meta">
+    <span class="badge">Central Statistics Office</span>
+    <span class="badge">Creative Commons Attribution 4.0</span>
+    <span class="badge data-period">Data covers 2020–2025</span>
+    &middot; dataset listing last updated 2026-12-20T01:10:30.507153
+  </p>
+
+  <p class="headline">Couples with 1-3 children make up the largest share of the population profile, ahead of any other household type.</p>
+
+  
+
+  
+  <div class="why-it-matters">
+    <div class="kicker">Why this matters</div>
+    <p>Households headed by couples with children make up the biggest group within the population profile, so changes in living costs, childcare and housing affect the largest number of people. The dataset shows how at-risk-of-poverty, deprivation and consistent poverty rates are distributed across household types, helping show where policy supports such as child-related payments may matter most.</p>
+    
+  </div>
+  
+
+  <ul class="observations">
+    
+    <li>Summed across the six years, '2 adults, with 1-3 children under 18 years' scores 171.3. That is 36% more than the next group, '3 or more adults', at 126.3.</li>
+    
+    <li>Shares vary a lot by household type, from a low of 3.5 to a high of 29.2. The typical (median) figure is 9.85.</li>
+    
+    <li>Single-adult households sit at the low end. In the sample, one adult aged 65 or over was at 3.7 to 3.8, and one adult with children was at about 4.0 to 4.1.</li>
+    
+    <li>The overall average is flat at about 12.5 in every year from 2020 to 2025. The sharpest year-to-year move was only about 0.1%.</li>
+    
+    <li>Some groups barely move. 'Other households with children under 18 years' sits at 18.6 in 2022, 2023 and 2025, and the sample shows the same value for each of those years.</li>
+    
+  </ul>
+
+  
+  
+<figure class="chart-block">
+  <figcaption class="chart-title">By total Profile of the Population, '2 adults, with 1-3 children under 18 years' leads all Household Composition categories with 171.3, 36% more than the runner-up '3 or more adults' (126.3).</figcaption>
+  <div id="chart-0" class="obs-plot-container" role="img" aria-label="By total Profile of the Population, '2 adults, with 1-3 children under 18 years' leads all Household Composition categories with 171.3, 36% more than the runner-up '3 or more adults' (126.3)."></div>
+  <details class="chart-data"><summary>View underlying data</summary><table><thead><tr><th>Category</th><th>Value</th></tr></thead><tbody><tr><td>2 adults, with 1-3 children under 18 years</td><td class='tabular-nums'>171.3</td></tr><tr><td>3 or more adults</td><td class='tabular-nums'>126.3</td></tr><tr><td>Other households with children under 18 years</td><td class='tabular-nums'>112.7</td></tr><tr><td>2 adults, both aged less than 65 years</td><td class='tabular-nums'>64.1</td></tr><tr><td>2 adults, at least 1 aged 65 years and over</td><td class='tabular-nums'>53.0</td></tr><tr><td>1 adult aged less than 65 years</td><td class='tabular-nums'>26.7</td></tr><tr><td>1 adult, with children under 18 years</td><td class='tabular-nums'>23.8</td></tr><tr><td>1 adult aged 65 years and over</td><td class='tabular-nums'>21.9</td></tr></tbody></table></details>
+</figure>
+<script type="module">
+import * as Plot from "https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6/+esm";
+
+const data = [{"label": "2 adults, with 1-3 children under 18 yea", "value": 171.3}, {"label": "3 or more adults", "value": 126.3}, {"label": "Other households with children under 18 ", "value": 112.7}, {"label": "2 adults, both aged less than 65 years", "value": 64.1}, {"label": "2 adults, at least 1 aged 65 years and o", "value": 53.0}, {"label": "1 adult aged less than 65 years", "value": 26.7}, {"label": "1 adult, with children under 18 years", "value": 23.8}, {"label": "1 adult aged 65 years and over", "value": 21.9}];
+const container = document.getElementById("chart-0");
+const width = Math.min(820, container.clientWidth || 680);
+const plot = Plot.plot({
+  width, height: Math.max(120, data.length * 34), marginLeft: 200,
+  x: {label: "value", grid: true}, y: {label: null},
+  marks: [
+    Plot.ruleY(data, {y: "label", x1: 0, x2: "value", stroke: "#E4E2DA", strokeWidth: 2}),
+    Plot.dot(data, {y: "label", x: "value", r: 5, fill: "#8B3A2E"}),
+    Plot.text(data, {y: "label", x: "value", text: d => d.value.toLocaleString(), dx: 22, textAnchor: "start", fill: "#1A1A18"}),
+    Plot.tip(data, Plot.pointer({y: "label", x: "value", title: d => `${d.label}: ${d.value}`})),
+  ],
+});
+container.append(plot);
+
+</script>
+
+  
+  
+<figure class="chart-block">
+  <figcaption class="chart-title">Profile of the Population peaked at 12.5 in 2025-12-31.</figcaption>
+  <div id="chart-1" class="obs-plot-container" role="img" aria-label="Profile of the Population peaked at 12.5 in 2025-12-31."></div>
+  <details class="chart-data"><summary>View underlying data</summary><table><thead><tr><th>Period</th><th>Profile of the Population</th></tr></thead><tbody><tr><td>2020-12-31</td><td class='tabular-nums'>12.5</td></tr><tr><td>2021-12-31</td><td class='tabular-nums'>12.5</td></tr><tr><td>2022-12-31</td><td class='tabular-nums'>12.4875</td></tr><tr><td>2023-12-31</td><td class='tabular-nums'>12.5</td></tr><tr><td>2024-12-31</td><td class='tabular-nums'>12.4875</td></tr><tr><td>2025-12-31</td><td class='tabular-nums'>12.5</td></tr></tbody></table></details>
+</figure>
+<script type="module">
+import * as Plot from "https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6/+esm";
+
+const data = [{"period": "2020-12-31", "value": 12.5}, {"period": "2021-12-31", "value": 12.5}, {"period": "2022-12-31", "value": 12.4875}, {"period": "2023-12-31", "value": 12.5}, {"period": "2024-12-31", "value": 12.4875}, {"period": "2025-12-31", "value": 12.5}];
+const annIndex = 5;
+const container = document.getElementById("chart-1");
+const width = Math.min(820, container.clientWidth || 680);
+const plot = Plot.plot({
+  width, height: 320, marginLeft: 56, marginBottom: 40,
+  x: {label: null, type: "point"}, y: {label: "Profile of the Population", grid: true},
+  marks: [
+    Plot.lineY(data, {x: "period", y: "value", stroke: "#8B3A2E", strokeWidth: 2.2}),
+    Plot.dot(data, {x: "period", y: "value", r: (d, i) => i === annIndex ? 5 : 2.5,
+                     fill: (d, i) => i === annIndex ? "#8B3A2E" : "#6B6B63"}),
+    Plot.text(data.filter((d, i) => i === annIndex), {x: "period", y: "value", text: d => d.value,
+               dy: -14, fontWeight: 600, fill: "#8B3A2E"}),
+    Plot.tip(data, Plot.pointerX({x: "period", y: "value", title: d => `${d.period}: ${d.value}`})),
+  ],
+});
+container.append(plot);
+
+</script>
+
+  
+
+  <div class="caveat"><strong>A caveat worth knowing:</strong> These figures are shares of a profile that split the population across household types. The yearly average is therefore close to fixed, and its flatness says nothing about whether poverty itself rose or fell. The data also has only 48 rows and no poverty rates for each household type.</div>
+
+  <details class="source-method">
+    <summary>Source &amp; method</summary>
+    <p>Dataset on data.gov.ie: <a href="https://data.gov.ie/dataset/sia85-of-the-population-at-risk-of-poverty-experiencing-deprivation-and-in-consistent-poverty-d588">https://data.gov.ie/dataset/sia85-of-the-population-at-risk-of-poverty-experiencing-deprivation-and-in-consistent-poverty-d588</a></p>
+    <p>API endpoint used: <code>https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset/SIA85/JSON-stat/1.0/en</code></p>
+    <p>Licence: Creative Commons Attribution 4.0</p>
+    <p>Selected automatically — interestingness score 65/100
+       (has a time dimension, multiple numeric fields, and/or a categorical breakdown;
+       see the project's scoring method for details).</p>
+    <p>Published 2026-12-26T12:45:58.912904+00:00.</p>
+  </details>
+
+  <hr>
+  <p class="meta">Generated automatically by Ireland Open Data Analyst — every quantitative claim above
+     was checked against a computed value before publishing.</p>
+</div>
+</body>
+</html>
