@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title> — Ireland Open Data Analyst</title>
+<link rel="icon" href="../brand/favicon.png">
+<style>
+@font-face { font-family: Inter; src: url("../brand/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root {
+  --bg: #fbf8ef;
+  --fg: #1d1b19;
+  --muted: #504e47;
+  --rule: #c6bdab;
+  --accent: #b83410;
+  --gold: #ffcf47;
+}
+* { box-sizing: border-box; }
+body {
+  width: min(1210px, 89%); margin: auto;
+  background: var(--bg); color: var(--fg);
+  font: 1rem/1.6 Inter, sans-serif;
+}
+a { color: var(--accent); }
+button, select { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0; }
+.mast, nav, .actions, #reports { display: flex; align-items: center; gap: 1.5rem; }
+.mast { justify-content: space-between; padding: 24px 0; border-bottom: 2px solid; }
+.mast a, .actions { color: inherit; font-size: .95rem; font-weight: 640; text-decoration: none; }
+.mast .brand { font: 850 2.2rem/1 Inter, sans-serif; letter-spacing: -.06em; }
+.brand span, em, .mast a:hover, #run-now-btn:hover { color: var(--accent); }
+nav a:last-child { padding: 7px 18px; border: 2px solid; border-radius: 32px; }
+h1, h2 { font: 400 clamp(42px,5.57vw,76px)/1.04 Georgia,serif; letter-spacing: -.048em; margin: 0; }
+.kicker { font: bold .8rem/1.5 monospace; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 20px; }
+.kicker:before { content: ""; display: inline-block; width: .78em; height: .78em; margin-right: .75em; border-radius: 50%; background: var(--accent); }
+.hero { display: grid; grid-template-columns: 59% 41%; align-items: center; padding: clamp(40px,4vw,64px) 0; }
+.hero p { max-width: 32rem; font-size: clamp(17px,1.42vw,20px); line-height: 1.5; margin: 24px 0; }
+.browse { background: var(--gold); color: inherit; border: 2px solid; box-shadow: 3px 3px; border-radius: 30px; text-decoration: none; padding: 11px 22px; }
+.browse:hover { transform: translateY(-2px); }
+#run-now-btn { border-bottom: 2px solid var(--accent); }
+#run-now-btn:disabled { opacity: .6; cursor: wait; }
+.stamp, #run-now-status { margin-top: 16px; font: .78rem monospace; color: var(--muted); }
+#run-now-status:empty { display: none; }
+
+/* ProVibed portrait and caption */
+.face { position:relative; isolation:isolate; padding:12% 12% 10%; transform:rotate(5deg); background:none; border:0; color:inherit; cursor:pointer; min-width:0 }
+.face:before { content:""; position:absolute; inset:10% 6% 6%; background:var(--gold) radial-gradient(#0002 .8px,transparent 1px) 0 0/5px 5px; border:2px solid; border-radius:50%; z-index:-1 }
+.face img { display:block; width:100%; height:auto; transform:rotate(-12deg) }
+.face:hover img { transform:rotate(-5deg) translateY(-5px) }
+.quote { position:absolute; bottom:1%; right:1%; background:white; border:2px solid; box-shadow:3px 4px; transform:rotate(-10deg); padding:9px 16px; font:bold italic clamp(15px,1.6vw,22px) Georgia,serif; max-width:96% }
+.quote:after { content:""; position:absolute; left:25%; top:-10px; width:15px; height:15px; background:white; border-left:2px solid; border-top:2px solid; transform:skew(22deg) rotate(45deg) }
+
+#reports { border-top: 2px solid; padding: 26px 0; gap: 12px; flex-wrap: wrap; }
+h2 { font-size: clamp(38px,4vw,60px); margin-right: auto; }
+select { border: 1px solid; padding: 9px 14px; border-radius: 24px; font-size: .9rem; max-width: 34%; text-overflow: ellipsis; }
+.archive-list { padding-bottom: 4rem; }
+.archive-item { position: relative; border-top: 1px solid var(--rule); padding: 26px 6% 26px 0; }
+.archive-item a.title { display: block; max-width: 55ch; font: clamp(23px,2.25vw,34px)/1.17 Georgia,serif; letter-spacing: -.025em; color: inherit; text-decoration: none; }
+.title:after { content: "↗"; position: absolute; top: 26px; right: 0; color: var(--accent); }
+.archive-item .row { display: flex; gap: 8px 18px; align-items: center; flex-wrap: wrap; margin-top: 14px; font: .8rem/1.4 monospace; color: var(--muted); }
+.pub-badge { font: 650 .85rem Inter,sans-serif; }
+.archive-item a.title:hover { color: var(--accent); }
+.conf-dots { display: flex; gap: 2px; align-items: center; }
+.conf-dots .dot { width: 6px; height: 6px; border-radius: 1px; display: inline-block; background: var(--rule); }
+.conf-dots .dot.on { background: var(--accent); }
+.freshness { font-weight: 500; }
+.freshness.fresh { color: #3A7A5E; }
+.freshness.aging { color: #845908; }
+.freshness.stale { color: var(--accent); }
+
+/* ---- report page ---- */
+.report-wrap { overflow-wrap: anywhere; max-width: 720px; margin: auto; padding: 3rem 0 5rem; }
+.report-wrap h1 { font-size: clamp(2rem,4vw,3.4rem); margin: 0.2em 0 0.4em; }
+.report-wrap .headline { font-size: 1.4rem; color: var(--accent); margin: 1.2em 0 0.6em; }
+.meta { color: var(--muted); font-size: 0.9rem; }
+.meta a { color: var(--muted); }
+.badge {
+  display: inline-block; border: 1px solid var(--rule); border-radius: 999px;
+  padding: 0.15em 0.7em; font-size: 0.8rem; color: var(--muted);
+}
+.badge.data-period { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.observations { padding-left: 1.2em; }
+.observations li { margin: 0.6em 0; }
+
+.why-it-matters {
+  margin: 1.5rem 0; padding: 1rem 1.25rem;
+  background: color-mix(in srgb, var(--accent) 4%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent); border-radius: 4px;
+}
+.why-it-matters .kicker { margin-bottom: 0.4rem; }
+.why-it-matters p { margin: 0; font-size: 0.95rem; }
+.why-it-matters .sources { margin-top: 0.6rem; font-size: 0.8rem; color: var(--muted); }
+.why-it-matters .sources a { color: var(--muted); }
+
+/* ---- Observable Plot chart embeds ---- */
+.chart-block {
+  width: 100%; margin: 2.25rem calc(-1 * (100vw - 680px) / 2 + 1.25rem) 2.25rem 0;
+  max-width: none; padding: 0;
+}
+@media (max-width: 760px) { .chart-block { margin: 2.25rem 0; } }
+.chart-title {
+  font-family: "Source Serif 4", Georgia, serif; font-weight: 600; font-size: 1.05rem;
+  margin: 0 0 0.75rem; color: var(--fg);
+}
+.obs-plot-container { min-height: 60px; }
+.obs-plot-container svg { max-width: 100%; height: auto; }
+details.chart-data { margin-top: 0.5rem; font-size: 0.85rem; color: var(--muted); }
+details.chart-data summary { cursor: pointer; }
+details.chart-data table { border-collapse: collapse; margin-top: 0.5rem; font-size: 0.85rem; }
+details.chart-data th, details.chart-data td { text-align: left; padding: 0.25em 0.9em 0.25em 0; border-bottom: 1px solid var(--rule); }
+.caveat {
+  border-left: 3px solid var(--accent); padding: 0.6em 1em;
+  background: color-mix(in srgb, var(--accent) 6%, transparent); margin: 2rem 0; font-size: 0.95rem;
+}
+.correction {
+  border: 1px solid var(--rule); border-left: 3px solid var(--fg); padding: 0.6em 1em;
+  margin: 1rem 0 1.5rem; font-size: 0.9rem;
+}
+details.source-method { margin-top: 2rem; font-size: 0.9rem; color: var(--muted); }
+details.source-method summary { cursor: pointer; color: var(--fg); font-weight: 600; }
+hr { border: none; border-top: 1px solid var(--rule); margin: 2.5rem 0; }
+.tabular-nums { font-variant-numeric: tabular-nums; }
+details.chart-data { overflow-x: auto; }
+@media (max-width: 760px) {
+  .mast { padding: 18px 0; }
+  .mast .brand { font-size: 1.75rem; }
+  nav, .mast { gap: 12px; }
+  .mast nav a { font-size: .8rem; }
+  nav a:last-child { padding: 4px 8px; }
+  .hero { grid-template-columns: 1fr; padding: 34px 0; }
+  .face { width: min(76%,320px); margin: 16px auto 0; }
+  .hero h1 { font-size: 10vw; }
+  .hero p { margin: 16px 0 22px; }
+  .actions { gap: 16px; }
+  .browse { padding: 10px 15px; }
+  h2 { width: 100%; }
+  select { flex: 1; min-width: 0; max-width: none; padding: 8px; }
+  .archive-item { padding-right: 0; }
+  .title:after { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="mast"><a class="brand" href="https://provibed.org/">ProVibed<span>.</span></a>
+  <a href="../index.html">← All reports</a>
+</header>
+<div class="report-wrap">
+  <div class="kicker">Ireland Open Data Analyst</div>
+  <h1>MUM01 - Seasonally Adjusted Monthly Unemployment</h1>
+  <p class="meta">
+    <span class="badge">Central Statistics Office</span>
+    <span class="badge">Creative Commons Attribution 4.0</span>
+    <span class="badge data-period">Data covers 1998–2026</span>
+    &middot; dataset listing last updated 2026-12-28T01:22:35.327384
+  </p>
+
+  <p class="headline">Average Irish unemployment values nearly tripled in the financial crisis (51.7 in 2007 to 152.6 in 2012), jumping 82% in 2009 alone, peaking in 2012 and then falling back to near pre-crisis levels by 2019 (54.3).</p>
+
+  
+
+  
+  <div class="why-it-matters">
+    <div class="kicker">Why this matters</div>
+    <p>The surge from 2007 to 2012 reflects the scale of Ireland's financial-crisis shock, when the collapse of construction and banking drove mass job losses and renewed emigration. The recovery to near pre-crisis levels by 2019 shows how fully the labour market rebounded. Monthly seasonally adjusted figures from the CSO are a key gauge of how the economy is performing.</p>
+    
+  </div>
+  
+
+  <ul class="observations">
+    
+    <li>The average value across all groups rose from 51.7 in 2007 to 71.1 in 2008 and 129.1 in 2009. That is the sharpest yearly move in the data (+82% in 2009).</li>
+    
+    <li>The yearly average peaked at 152.6 in 2012, then fell every year to 54.3 in 2019. It was 100.1 in 2015 and 61.7 in 2018.</li>
+    
+    <li>COVID brought a smaller rise: the yearly average went from 54.3 in 2019 to 62.6 in 2020 and 71.2 in 2021. It then fell 25% to 53.5 in 2022.</li>
+    
+    <li>The 2025 average is 60.9, and the 2026 figure is 64.0. Both are higher than 2022–2024, though 2026 appears to include only part of the year. Overall, the average is 9% above 1998 (58.5 to 64.0).</li>
+    
+    <li>Men account for far more of the total than women. 'Male' totals 68,025, against 47,493 for 'Female' and 115,517 for 'Both sexes', which includes men. Among age groups, 25–74 year-olds total 81,254, well above 15–24 year-olds (34,264). 217 values (6.9%) are statistical outliers.</li>
+    
+  </ul>
+
+  
+  
+<figure class="chart-block">
+  <figcaption class="chart-title">The sharpest period-over-period move in Seasonally Adjusted Monthly Unemployment was +82% at 2009-12-31.</figcaption>
+  <div id="chart-0" class="obs-plot-container" role="img" aria-label="The sharpest period-over-period move in Seasonally Adjusted Monthly Unemployment was +82% at 2009-12-31."></div>
+  <details class="chart-data"><summary>View underlying data</summary><table><thead><tr><th>Period</th><th>Seasonally Adjusted Monthly Unemployment</th></tr></thead><tbody><tr><td>1998-12-31</td><td class='tabular-nums'>58.5435</td></tr><tr><td>1999-12-31</td><td class='tabular-nums'>45.8454</td></tr><tr><td>2000-12-31</td><td class='tabular-nums'>36.0472</td></tr><tr><td>2001-12-31</td><td class='tabular-nums'>35.313</td></tr><tr><td>2002-12-31</td><td class='tabular-nums'>40.8037</td></tr><tr><td>2003-12-31</td><td class='tabular-nums'>42.5731</td></tr><tr><td>2004-12-31</td><td class='tabular-nums'>42.9463</td></tr><tr><td>2005-12-31</td><td class='tabular-nums'>43.9102</td></tr><tr><td>2006-12-31</td><td class='tabular-nums'>47.2009</td></tr><tr><td>2007-12-31</td><td class='tabular-nums'>51.738</td></tr><tr><td>2008-12-31</td><td class='tabular-nums'>71.0972</td></tr><tr><td>2009-12-31</td><td class='tabular-nums'>129.1417</td></tr><tr><td>2010-12-31</td><td class='tabular-nums'>145.6685</td></tr><tr><td>2011-12-31</td><td class='tabular-nums'>152.3065</td></tr><tr><td>2012-12-31</td><td class='tabular-nums'>152.5889</td></tr><tr><td>2013-12-31</td><td class='tabular-nums'>136.8917</td></tr><tr><td>2014-12-31</td><td class='tabular-nums'>118.6352</td></tr><tr><td>2015-12-31</td><td class='tabular-nums'>100.125</td></tr><tr><td>2016-12-31</td><td class='tabular-nums'>86.3491</td></tr><tr><td>2017-12-31</td><td class='tabular-nums'>70.438</td></tr><tr><td>2018-12-31</td><td class='tabular-nums'>61.7444</td></tr><tr><td>2019-12-31</td><td class='tabular-nums'>54.3222</td></tr><tr><td>2020-12-31</td><td class='tabular-nums'>62.5787</td></tr><tr><td>2021-12-31</td><td class='tabular-nums'>71.1574</td></tr><tr><td>2022-12-31</td><td class='tabular-nums'>53.475</td></tr><tr><td>2023-12-31</td><td class='tabular-nums'>53.5444</td></tr><tr><td>2024-12-31</td><td class='tabular-nums'>54.7315</td></tr><tr><td>2025-12-31</td><td class='tabular-nums'>60.8519</td></tr><tr><td>2026-12-31</td><td class='tabular-nums'>63.9828</td></tr></tbody></table></details>
+</figure>
+<script type="module">
+import * as Plot from "https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6/+esm";
+
+const data = [{"period": "1998-12-31", "value": 58.5435}, {"period": "1999-12-31", "value": 45.8454}, {"period": "2000-12-31", "value": 36.0472}, {"period": "2001-12-31", "value": 35.313}, {"period": "2002-12-31", "value": 40.8037}, {"period": "2003-12-31", "value": 42.5731}, {"period": "2004-12-31", "value": 42.9463}, {"period": "2005-12-31", "value": 43.9102}, {"period": "2006-12-31", "value": 47.2009}, {"period": "2007-12-31", "value": 51.738}, {"period": "2008-12-31", "value": 71.0972}, {"period": "2009-12-31", "value": 129.1417}, {"period": "2010-12-31", "value": 145.6685}, {"period": "2011-12-31", "value": 152.3065}, {"period": "2012-12-31", "value": 152.5889}, {"period": "2013-12-31", "value": 136.8917}, {"period": "2014-12-31", "value": 118.6352}, {"period": "2015-12-31", "value": 100.125}, {"period": "2016-12-31", "value": 86.3491}, {"period": "2017-12-31", "value": 70.438}, {"period": "2018-12-31", "value": 61.7444}, {"period": "2019-12-31", "value": 54.3222}, {"period": "2020-12-31", "value": 62.5787}, {"period": "2021-12-31", "value": 71.1574}, {"period": "2022-12-31", "value": 53.475}, {"period": "2023-12-31", "value": 53.5444}, {"period": "2024-12-31", "value": 54.7315}, {"period": "2025-12-31", "value": 60.8519}, {"period": "2026-12-31", "value": 63.9828}];
+const annIndex = 11;
+const container = document.getElementById("chart-0");
+const width = Math.min(820, container.clientWidth || 680);
+const plot = Plot.plot({
+  width, height: 320, marginLeft: 56, marginBottom: 40,
+  x: {label: null, type: "point"}, y: {label: "Seasonally Adjusted Monthly Unemployment", grid: true},
+  marks: [
+    Plot.lineY(data, {x: "period", y: "value", stroke: "#8B3A2E", strokeWidth: 2.2}),
+    Plot.dot(data, {x: "period", y: "value", r: (d, i) => i === annIndex ? 5 : 2.5,
+                     fill: (d, i) => i === annIndex ? "#8B3A2E" : "#6B6B63"}),
+    Plot.text(data.filter((d, i) => i === annIndex), {x: "period", y: "value", text: d => d.value,
+               dy: -14, fontWeight: 600, fill: "#8B3A2E"}),
+    Plot.tip(data, Plot.pointerX({x: "period", y: "value", title: d => `${d.period}: ${d.value}`})),
+  ],
+});
+container.append(plot);
+
+</script>
+
+  
+  
+<figure class="chart-block">
+  <figcaption class="chart-title">'15 - 24 years' accounts for 33% of all Age Group values (1041 of 3123).</figcaption>
+  <div id="chart-1" class="obs-plot-container" role="img" aria-label="'15 - 24 years' accounts for 33% of all Age Group values (1041 of 3123)."></div>
+  <details class="chart-data"><summary>View underlying data</summary><table><thead><tr><th>Category</th><th>Value</th></tr></thead><tbody><tr><td>15 - 24 years</td><td class='tabular-nums'>1041</td></tr><tr><td>15 - 74 years</td><td class='tabular-nums'>1041</td></tr><tr><td>25 - 74 years</td><td class='tabular-nums'>1041</td></tr></tbody></table></details>
+</figure>
+<script type="module">
+import * as Plot from "https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6/+esm";
+
+const data = [{"label": "15 - 24 years", "value": 1041}, {"label": "15 - 74 years", "value": 1041}, {"label": "25 - 74 years", "value": 1041}];
+const container = document.getElementById("chart-1");
+const width = Math.min(820, container.clientWidth || 680);
+const plot = Plot.plot({
+  width, height: Math.max(120, data.length * 34), marginLeft: 200,
+  x: {label: "value", grid: true}, y: {label: null},
+  marks: [
+    Plot.ruleY(data, {y: "label", x1: 0, x2: "value", stroke: "#E4E2DA", strokeWidth: 2}),
+    Plot.dot(data, {y: "label", x: "value", r: 5, fill: "#8B3A2E"}),
+    Plot.text(data, {y: "label", x: "value", text: d => d.value.toLocaleString(), dx: 22, textAnchor: "start", fill: "#1A1A18"}),
+    Plot.tip(data, Plot.pointer({y: "label", x: "value", title: d => `${d.label}: ${d.value}`})),
+  ],
+});
+container.append(plot);
+
+</script>
+
+  
+  
+<figure class="chart-block">
+  <figcaption class="chart-title">'Both sexes' accounts for 33% of all Sex values (1041 of 3123).</figcaption>
+  <div id="chart-2" class="obs-plot-container" role="img" aria-label="'Both sexes' accounts for 33% of all Sex values (1041 of 3123)."></div>
+  <details class="chart-data"><summary>View underlying data</summary><table><thead><tr><th>Category</th><th>Value</th></tr></thead><tbody><tr><td>Both sexes</td><td class='tabular-nums'>1041</td></tr><tr><td>Male</td><td class='tabular-nums'>1041</td></tr><tr><td>Female</td><td class='tabular-nums'>1041</td></tr></tbody></table></details>
+</figure>
+<script type="module">
+import * as Plot from "https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6/+esm";
+
+const data = [{"label": "Both sexes", "value": 1041}, {"label": "Male", "value": 1041}, {"label": "Female", "value": 1041}];
+const container = document.getElementById("chart-2");
+const width = Math.min(820, container.clientWidth || 680);
+const plot = Plot.plot({
+  width, height: Math.max(120, data.length * 34), marginLeft: 200,
+  x: {label: "value", grid: true}, y: {label: null},
+  marks: [
+    Plot.ruleY(data, {y: "label", x1: 0, x2: "value", stroke: "#E4E2DA", strokeWidth: 2}),
+    Plot.dot(data, {y: "label", x: "value", r: 5, fill: "#8B3A2E"}),
+    Plot.text(data, {y: "label", x: "value", text: d => d.value.toLocaleString(), dx: 22, textAnchor: "start", fill: "#1A1A18"}),
+    Plot.tip(data, Plot.pointer({y: "label", x: "value", title: d => `${d.label}: ${d.value}`})),
+  ],
+});
+container.append(plot);
+
+</script>
+
+  
+
+  <div class="caveat"><strong>A caveat worth knowing:</strong> Each row is a month for one age and sex group. The groups overlap ('Both sexes' includes men and women, and 15–74 includes the other age bands), so totals and averages mix overlapping groups. The data also includes dates up to late 2026, which appears to be an odd date range for this dataset, so the latest-year comparisons should be treated with caution.</div>
+
+  <details class="source-method">
+    <summary>Source &amp; method</summary>
+    <p>Dataset on data.gov.ie: <a href="https://data.gov.ie/dataset/mum01-seasonally-adjusted-monthly-unemployment">https://data.gov.ie/dataset/mum01-seasonally-adjusted-monthly-unemployment</a></p>
+    <p>API endpoint used: <code>https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset/MUM01/JSON-stat/1.0/en</code></p>
+    <p>Licence: Creative Commons Attribution 4.0</p>
+    <p>Selected automatically — interestingness score 80/100
+       (has a time dimension, multiple numeric fields, and/or a categorical breakdown;
+       see the project's scoring method for details).</p>
+    <p>Published 2026-12-31T14:04:47.992452+00:00.</p>
+  </details>
+
+  <hr>
+  <p class="meta">Generated automatically by Ireland Open Data Analyst — every quantitative claim above
+     was checked against a computed value before publishing.</p>
+</div>
+</body>
+</html>
