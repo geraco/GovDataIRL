@@ -3,6 +3,13 @@
   "title": "Ireland Open Data Analyst",
   "items": [
     {
+      "id": "9638f8b30f264f338b0542e036750803",
+      "title": "At Straide, the average of the rainfall quality flag fell 58% between 1963 and 2020, but this is a change in a code, not in the weather.",
+      "summary": "At Straide, the average of the rainfall quality flag fell 58% between 1963 and 2020, but this is a change in a code, not in the weather.",
+      "url": "reports/2027-01-02-straide-climate-data.html",
+      "date_published": "2027-01-02T13:15:42.788737+00:00"
+    },
+    {
       "id": "d652f1d545d04ccf99e372bfdcf601c5",
       "title": "Most moves between Irish counties are tiny: the typical county-to-county flow is about 22 people, while a few big flows dominate the totals.",
       "summary": "Most moves between Irish counties are tiny: the typical county-to-county flow is about 22 people, while a few big flows dominate the totals.",
